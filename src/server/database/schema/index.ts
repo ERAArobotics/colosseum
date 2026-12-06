@@ -10,6 +10,7 @@ import { scoringSchema } from './scoring';
 import { scoresheetsSchema } from './scoresheets';
 import { seedingSchema } from './seeding';
 import { sessionsSchema } from './sessions';
+import { timingSchema } from './timing';
 import { usersSchema } from './users';
 import type { SchemaModule } from './types';
 
@@ -27,6 +28,7 @@ export const schemaModules: readonly SchemaModule[] = [
   auditSchema,
   awardsSchema,
   judgeChatSchema,
+  timingSchema,
 ];
 
 export { runSchema } from './runner';

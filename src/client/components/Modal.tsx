@@ -37,7 +37,7 @@ export default function Modal({
     // Focus the first visible form field once the dialog is open.
     const initialFocus = Array.from(
       dialog.querySelectorAll<HTMLElement>(
-        'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled)',
+        'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled), button.ui-select-trigger:not(:disabled)',
       ),
     ).find((field) => field.getClientRects().length > 0);
     initialFocus?.focus();

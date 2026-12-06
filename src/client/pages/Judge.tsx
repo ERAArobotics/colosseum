@@ -5,6 +5,7 @@ import Navbar from '../components/Navbar';
 import AccessCodeModal from '../components/AccessCodeModal';
 import { formatDate } from '../utils/dateUtils';
 import { apiFetch } from '../utils/api';
+import { Kicker } from '../components/Arc';
 import './Judge.css';
 
 interface Template {
@@ -94,7 +95,10 @@ export default function Judge() {
     <div className="app">
       <Navbar />
       <main className="container">
-        <h2>Select a Score Sheet</h2>
+        <div className="page-header">
+          <Kicker>Judge</Kicker>
+          <h2 className="headline with-stop">Select a Score Sheet</h2>
+        </div>
         {loading ? (
           <p>Loading templates...</p>
         ) : templates.length === 0 ? (

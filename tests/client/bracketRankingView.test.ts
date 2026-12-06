@@ -105,4 +105,56 @@ describe('BracketRankingView', () => {
     expect(order.every((index) => index >= 0)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
+
+  it('places no team while a reset final is still to be played', () => {
+    const entry = {
+      bracket_id: 1,
+      seed_position: 1,
+      initial_slot: 1,
+      is_bye: false,
+      bracket_raw_score: 1,
+      weighted_bracket_raw_score: 1,
+      doc_score: 0.8,
+      raw_seed_score: 0.7,
+      raw_double_seed_score: 0.6,
+      total: 3.1,
+    };
+    // Ranks were stored after the first final, but both finalists have one
+    // loss and the live standings still list them as playing.
+    const html = renderToStaticMarkup(
+      React.createElement(BracketRankingView, {
+        bracketId: 1,
+        weight: 1,
+        loading: false,
+        rankings: [
+          {
+            ...entry,
+            id: 1,
+            team_id: 1,
+            team_number: 101,
+            team_name: 'Alpha',
+            final_rank: 1,
+            live_state: 'redemption',
+            live_rank: null,
+            live_rank_ceiling: 2,
+          },
+          {
+            ...entry,
+            id: 2,
+            team_id: 2,
+            team_number: 102,
+            team_name: 'Bravo',
+            final_rank: 2,
+            live_state: 'redemption',
+            live_rank: null,
+            live_rank_ceiling: 2,
+          },
+        ],
+      }),
+    );
+
+    expect(html).not.toContain('1st');
+    expect(html).not.toContain('ranking-row-gold');
+    expect(html).toContain('At least 2nd');
+  });
 });

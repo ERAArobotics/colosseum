@@ -24,6 +24,10 @@ import type { TeamSummary } from '../../types/teams';
 import { QUEUE_STATUSES, type QueueStatus } from '@shared/queueStatus';
 import Modal from '../Modal';
 import './QueueTab.css';
+import Select from '../ui/Select';
+import { useQueueEstimates } from '../../hooks/useQueueEstimates';
+import QueueEstimateCell from '../queueTiming/QueueEstimateCell';
+import QueueTimingSummary from '../queueTiming/QueueTimingSummary';
 
 interface QueueItem {
   id: number;
@@ -196,6 +200,7 @@ export default function QueueTab() {
     fields: SORT_FIELDS,
   });
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const estimates = useQueueEstimates(selectedEventId, queue);
   const [presenceUpdatingIds, setPresenceUpdatingIds] = useState<Set<number>>(
     () => new Set(),
   );
@@ -912,7 +917,7 @@ export default function QueueTab() {
           </button>
         </div>
         <div className="queue-controls-right">
-          <select
+          <Select
             className="field-input queue-filter"
             value={filterType}
             onChange={(e) => setFilterType(e.target.value as QueueType | 'all')}
@@ -922,7 +927,7 @@ export default function QueueTab() {
                 {opt.label}
               </option>
             ))}
-          </select>
+          </Select>
 
           <div className="status-filters">
             <button
@@ -1014,6 +1019,17 @@ export default function QueueTab() {
                 headerStyle: { width: '120px' },
                 cellClassName: 'queue-called-at',
                 renderCell: (item) => formatCalledAt(item.called_at),
+              },
+              {
+                kind: 'data',
+                id: 'estimatedCall',
+                header: { full: 'Est. Call' },
+                headerStyle: { width: '110px' },
+                renderCell: (item) => (
+                  <QueueEstimateCell
+                    estimate={estimates.byQueueItemId.get(item.id)}
+                  />
+                ),
               },
               {
                 kind: 'data',
@@ -1154,6 +1170,7 @@ export default function QueueTab() {
             highlightActiveColumn={false}
           />
         )}
+        <QueueTimingSummary model={estimates.model} />
         <div className="queue-summary">
           {queue.length} item{queue.length !== 1 ? 's' : ''} in queue
           {(filterStatuses.length !== Object.keys(STATUS_LABELS).length ||
@@ -1169,12 +1186,7 @@ export default function QueueTab() {
           style={{ maxWidth: '500px' }}
         >
           <h3>Populate Queue from Brackets</h3>
-          <p
-            style={{
-              color: 'var(--secondary-color)',
-              marginBottom: '1.5rem',
-            }}
-          >
+          <p className="modal-lead">
             Replace bracket items with eligible games from all brackets in this
             event, using canonical interleaved order. Games must have both teams
             assigned. Seeding and double-seeding items remain in the queue.
@@ -1190,14 +1202,7 @@ export default function QueueTab() {
                 {brackets.length} bracket{brackets.length === 1 ? '' : 's'}
                 will be populated.
               </p>
-              <div
-                style={{
-                  display: 'flex',
-                  gap: '0.5rem',
-                  justifyContent: 'flex-end',
-                  marginTop: '1.5rem',
-                }}
-              >
+              <div className="modal-actions">
                 <button
                   type="button"
                   className="btn btn-secondary"
@@ -1227,25 +1232,13 @@ export default function QueueTab() {
           style={{ maxWidth: '500px' }}
         >
           <h3>Populate Queue from Seeding</h3>
-          <p
-            style={{
-              color: 'var(--secondary-color)',
-              marginBottom: '1.5rem',
-            }}
-          >
+          <p className="modal-lead">
             This will completely clear the existing queue and replace it with
             all unplayed seeding rounds (team + round combinations that
             don&apos;t have a score yet).
           </p>
 
-          <div
-            style={{
-              display: 'flex',
-              gap: '0.5rem',
-              justifyContent: 'flex-end',
-              marginTop: '1.5rem',
-            }}
-          >
+          <div className="modal-actions">
             <button
               type="button"
               className="btn btn-secondary"
@@ -1273,12 +1266,7 @@ export default function QueueTab() {
           style={{ maxWidth: '500px' }}
         >
           <h3>Add Seeding Round to Queue</h3>
-          <p
-            style={{
-              color: 'var(--secondary-color)',
-              marginBottom: '1.5rem',
-            }}
-          >
+          <p className="modal-lead">
             Add a specific team&apos;s seeding round to the queue. Games are
             automatically queued—are you sure you need to add this? Have you
             double checked the list?
@@ -1292,7 +1280,7 @@ export default function QueueTab() {
             <>
               <div className="form-group">
                 <label htmlFor="seeding-team">Select Team</label>
-                <select
+                <Select
                   id="seeding-team"
                   className="field-input"
                   value={selectedTeamId ?? ''}
@@ -1303,12 +1291,12 @@ export default function QueueTab() {
                       #{team.team_number} {team.team_name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div className="form-group">
                 <label htmlFor="seeding-round">Round</label>
-                <select
+                <Select
                   id="seeding-round"
                   className="field-input"
                   value={selectedRound}
@@ -1321,17 +1309,10 @@ export default function QueueTab() {
                       </option>
                     ),
                   )}
-                </select>
+                </Select>
               </div>
 
-              <div
-                style={{
-                  display: 'flex',
-                  gap: '0.5rem',
-                  justifyContent: 'flex-end',
-                  marginTop: '1.5rem',
-                }}
-              >
+              <div className="modal-actions">
                 <button
                   type="button"
                   className="btn btn-secondary"
@@ -1361,12 +1342,7 @@ export default function QueueTab() {
           style={{ maxWidth: '600px' }}
         >
           <h3>Add Bracket Game to Queue</h3>
-          <p
-            style={{
-              color: 'var(--secondary-color)',
-              marginBottom: '1.5rem',
-            }}
-          >
+          <p className="modal-lead">
             Add a specific bracket game to the queue. Games are automatically
             queued—are you sure you need to add this? Have you double checked
             the list?
@@ -1380,7 +1356,7 @@ export default function QueueTab() {
             <>
               <div className="form-group">
                 <label htmlFor="bracket-select">Select Bracket</label>
-                <select
+                <Select
                   id="bracket-select"
                   className="field-input"
                   value={addBracketSelectedBracketId ?? ''}
@@ -1401,7 +1377,7 @@ export default function QueueTab() {
                       {bracket.name} ({bracket.bracket_size} teams)
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               {addBracketSelectedBracketId && (
@@ -1418,7 +1394,7 @@ export default function QueueTab() {
                       assigned and not be completed).
                     </p>
                   ) : (
-                    <select
+                    <Select
                       id="game-select"
                       className="field-input"
                       value={selectedGameId ?? ''}
@@ -1434,19 +1410,12 @@ export default function QueueTab() {
                           {game.team2_number} {game.team2_name}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   )}
                 </div>
               )}
 
-              <div
-                style={{
-                  display: 'flex',
-                  gap: '0.5rem',
-                  justifyContent: 'flex-end',
-                  marginTop: '1.5rem',
-                }}
-              >
+              <div className="modal-actions">
                 <button
                   type="button"
                   className="btn btn-secondary"

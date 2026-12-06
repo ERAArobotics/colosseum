@@ -7,13 +7,13 @@
   display: inline-block;
   min-width: 50px;
   padding: 0.25rem 0.5rem;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background-color 0.15s;
 }
 
 .seeding-score-value:hover {
-  background-color: var(--primary-color);
+  background-color: var(--accent);
   color: white;
 }
 
@@ -24,26 +24,19 @@
   font-size: inherit;
   text-align: center;
   border: 2px solid var(--primary-color);
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   background-color: var(--card-bg);
   color: var(--text-color);
 }
 
 .seeding-score-input:focus {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--edition) 30%, transparent);
 }
 
 .seeding-score-input:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-}
-
-/* Dark mode adjustments */
-[data-theme='dark'] .seeding-score-input {
-  background-color: var(--card-bg);
-  color: var(--text-color);
-  border-color: var(--primary-color);
 }
 
 /* Responsive */

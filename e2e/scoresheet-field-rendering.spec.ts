@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { closeE2eDb, e2eDb } from './helpers/db';
+import { chooseOption, listOptions } from './helpers/select';
 
 /* ------------------------------------------------------------------ */
 /*  Constants                                                         */
@@ -196,7 +197,7 @@ test.describe('Scoresheet Field Rendering', () => {
     // One input element per field type
     await expect(form.locator('input[type="text"]')).toHaveCount(2);
     await expect(form.locator('input[type="number"]')).toHaveCount(2);
-    await expect(form.locator('select')).toHaveCount(1);
+    await expect(form.locator('button.ui-select-trigger')).toHaveCount(1);
     await expect(form.locator('.score-button-group')).toHaveCount(1);
     await expect(form.locator('input[type="checkbox"]')).toHaveCount(1);
 
@@ -299,35 +300,33 @@ test.describe('Scoresheet Field Rendering', () => {
     const divisionField = page
       .locator('.score-field')
       .filter({ hasText: 'Division' });
-    const divisionSelect = divisionField.locator('select');
+    const divisionSelect = divisionField.locator('button.ui-select-trigger');
     await expect(divisionSelect).toBeVisible();
-    await expect(divisionSelect).toHaveAttribute('required', '');
+    await expect(divisionField.locator('select')).toHaveAttribute(
+      'required',
+      '',
+    );
 
-    // Placeholder option
-    const placeholder = divisionSelect.locator('option', {
-      hasText: 'Select...',
-    });
-    await expect(placeholder).toBeAttached();
-    await expect(placeholder).toHaveAttribute('value', '');
+    expect(await listOptions(divisionSelect)).toEqual([
+      { value: '', label: 'Select...' },
+      { value: 'junior', label: 'Junior' },
+      { value: 'senior', label: 'Senior' },
+      { value: 'pro', label: 'Professional' },
+    ]);
 
-    // Defined options
-    await expect(divisionSelect.locator('option')).toHaveCount(4);
-    await expect(divisionSelect.locator('option[value="junior"]')).toHaveText(
-      'Junior',
-    );
-    await expect(divisionSelect.locator('option[value="senior"]')).toHaveText(
-      'Senior',
-    );
-    await expect(divisionSelect.locator('option[value="pro"]')).toHaveText(
-      'Professional',
-    );
+    const valueMissing = () =>
+      divisionField
+        .locator('select')
+        .evaluate((el) => (el as HTMLSelectElement).validity.valueMissing);
+    await expect(divisionSelect).toHaveAttribute('data-value', '');
+    expect(await valueMissing()).toBe(true);
 
     // Interaction: select and change
-    await expect(divisionSelect).toHaveValue('');
-    await divisionSelect.selectOption('senior');
-    await expect(divisionSelect).toHaveValue('senior');
-    await divisionSelect.selectOption('pro');
-    await expect(divisionSelect).toHaveValue('pro');
+    await chooseOption(divisionSelect, 'senior');
+    await expect(divisionSelect).toHaveAttribute('data-value', 'senior');
+    expect(await valueMissing()).toBe(false);
+    await chooseOption(divisionSelect, 'pro');
+    await expect(divisionSelect).toHaveAttribute('data-value', 'pro');
   });
 
   /* ── Buttons field rendering + interaction ─────────────────────── */
@@ -575,8 +574,8 @@ test.describe('Scoresheet Field Default Values', () => {
     const divisionSelect = page
       .locator('.score-field')
       .filter({ hasText: 'Division' })
-      .locator('select');
-    await expect(divisionSelect).toHaveValue('senior');
+      .locator('button.ui-select-trigger');
+    await expect(divisionSelect).toHaveAttribute('data-value', 'senior');
 
     const techInput = page
       .locator('.score-field')

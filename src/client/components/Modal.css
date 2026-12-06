@@ -1,13 +1,11 @@
 /* Confirm modal danger styling - more prominent destructive action */
 .confirm-modal--danger .confirm-btn-danger {
-  background-color: #b91c1c;
-  border: 2px solid #7f1d1d;
-  font-weight: 700;
+  background-color: var(--danger-solid);
+  color: #fff;
 }
 
 .confirm-modal--danger .confirm-btn-danger:hover {
-  background-color: #991b1b;
-  border-color: #7f1d1d;
+  background-color: color-mix(in srgb, var(--danger-solid) 82%, #000);
 }
 
 .modal {
@@ -22,7 +20,7 @@
   padding: 0;
   border: 0;
   color: inherit;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--overlay);
 }
 
 .modal::backdrop {
@@ -36,9 +34,13 @@
 }
 
 .modal-content {
-  background-color: var(--card-bg);
+  background-color: var(--surface-card);
+  /* A ring, not a border: sticky headings inside sit flush with this box. */
+  box-shadow:
+    0 0 0 1px var(--border-subtle),
+    var(--shadow-lg);
   padding: 2rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-lg);
   max-width: 800px;
   width: 90%;
   max-height: 90vh;
@@ -55,13 +57,22 @@
   position: absolute;
   right: 1rem;
   top: 1rem;
-  font-size: 2rem;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 1.75rem;
+  line-height: 1;
   cursor: pointer;
-  color: var(--secondary-color);
+  color: var(--text-muted);
+  transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
 .close:hover:not(:disabled) {
-  color: var(--text-color);
+  background-color: var(--surface-alt);
+  color: var(--text-heading);
 }
 
 .close:disabled {
@@ -122,7 +133,7 @@
   overflow-y: auto;
   padding: var(--score-view-form-padding);
   background: var(--bg-color);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-md);
   margin-bottom: 1rem;
 }
 
@@ -171,9 +182,8 @@
   }
 
   .close {
-    right: 0.75rem;
-    top: 0.75rem;
-    font-size: 1.75rem;
+    right: 0.5rem;
+    top: 0.5rem;
   }
 
   .score-view-modal {
@@ -201,7 +211,6 @@
   .modal-content {
     padding: 1rem;
     width: 98%;
-    border-radius: 0.375rem;
   }
 
   .template-preview-modal {

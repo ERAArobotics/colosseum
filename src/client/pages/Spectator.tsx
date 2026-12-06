@@ -17,6 +17,7 @@ import {
 } from '../components/seeding/seedingData';
 import type {
   Bracket,
+  BracketEntryWithRank,
   BracketRankings,
   BracketSide,
   BracketDetail,
@@ -40,7 +41,7 @@ import {
   paramToBracketSide,
   bracketSideToParam,
 } from '../utils/routes';
-import { apiFetch } from '../utils/api';
+import { ApiError, apiFetch } from '../utils/api';
 import { useScopedLoad } from '../hooks/useScopedLoad';
 import '../components/bracket/BracketDisplay.css';
 import SpectatorAutomaticAwards, {
@@ -51,6 +52,9 @@ import './SpectatorShared.css';
 import './Spectator.css';
 import './SpectatorTableLayout.css';
 import { UnifiedTableScrollAffordanceProvider } from '../components/table';
+import { ArrowLeftIcon, TrophyIcon } from '../components/icons';
+import Select from '../components/ui/Select';
+import UpcomingCalls from '../components/queueTiming/UpcomingCalls';
 
 interface PublicEvent {
   id: number;
@@ -95,6 +99,34 @@ type EffectiveTab =
   | 'awards'
   | 'bracketRankings'
   | 'overall';
+
+type LiveStandingEntry = Pick<
+  BracketEntryWithRank,
+  | 'id'
+  | 'bracket_id'
+  | 'team_id'
+  | 'seed_position'
+  | 'team_number'
+  | 'team_name'
+  | 'display_name'
+  | 'live_state'
+  | 'live_rank'
+  | 'live_rank_ceiling'
+>;
+
+const LIVE_STANDINGS_POLL_MS = 30_000;
+
+const UNRELEASED_SCORES = {
+  initial_slot: null,
+  is_bye: false,
+  final_rank: null,
+  bracket_raw_score: null,
+  weighted_bracket_raw_score: null,
+  doc_score: 0,
+  raw_seed_score: 0,
+  raw_double_seed_score: 0,
+  total: 0,
+};
 
 export default function Spectator() {
   const navigate = useNavigate();
@@ -294,19 +326,59 @@ export default function Spectator() {
     },
   );
 
-  const { data: bracketRankingsData, loading: bracketRankingsLoading } =
-    useScopedLoad<number, BracketRankings | null>(
-      selectedBracketId,
-      (bracketId, signal) =>
-        apiFetch<BracketRankings>(`/brackets/${bracketId}/rankings/public`, {
-          signal,
-        }),
-      {
-        initial: null,
-        enabled: activeTab === 'bracketRankings' && finalScoresAvailable,
-        onError: logError('bracket rankings'),
-      },
-    );
+  const {
+    data: bracketRankingsData,
+    loading: bracketRankingsLoading,
+    reload: reloadBracketRankings,
+  } = useScopedLoad<string, BracketRankings | null>(
+    // The release state picks the endpoint, so it is part of the scope: the
+    // event list can arrive after the bracket is already selected.
+    selectedBracketId === null || !selectedEvent
+      ? null
+      : `${selectedBracketId}:${finalScoresAvailable}`,
+    (scope, signal) => {
+      const bracketId = scope.split(':')[0];
+      const request = finalScoresAvailable
+        ? apiFetch<BracketRankings>(`/brackets/${bracketId}/rankings/public`, {
+            signal,
+          })
+        : apiFetch<{ entries: LiveStandingEntry[] }>(
+            `/brackets/${bracketId}/standings/public`,
+            { signal },
+          ).then(({ entries }) => ({
+            weight: 1,
+            entries: entries.map((entry) => ({
+              ...UNRELEASED_SCORES,
+              ...entry,
+            })),
+          }));
+      // A failed poll keeps the table on screen, but a 404 means the bracket
+      // or its event is gone (deleted, archived): its standings are too.
+      return request.catch((error: unknown) => {
+        if (error instanceof ApiError && error.status === 404) {
+          return { weight: 1, entries: [] };
+        }
+        throw error;
+      });
+    },
+    {
+      initial: null,
+      enabled: activeTab === 'bracketRankings',
+      onError: logError('bracket rankings'),
+    },
+  );
+
+  const pollLiveStandings =
+    activeTab === 'bracketRankings' &&
+    !finalScoresAvailable &&
+    selectedBracketId !== null;
+  useEffect(() => {
+    if (!pollLiveStandings) return;
+    const interval = window.setInterval(() => {
+      if (!document.hidden) void reloadBracketRankings();
+    }, LIVE_STANDINGS_POLL_MS);
+    return () => window.clearInterval(interval);
+  }, [pollLiveStandings, reloadBracketRankings]);
 
   const { data: overallRows, loading: overallLoading } = useScopedLoad(
     selectedEventId,
@@ -359,7 +431,7 @@ export default function Spectator() {
     brackets.length > 1 ? (
       <div className="spectator-bracket-selector">
         <label htmlFor={`${idPrefix}-bracket`}>Bracket</label>
-        <select
+        <Select
           id={`${idPrefix}-bracket`}
           value={selectedBracketId ?? ''}
           onChange={(e) => handleBracketChange(Number(e.target.value))}
@@ -369,7 +441,7 @@ export default function Spectator() {
               {b.name}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
     ) : null;
 
@@ -398,7 +470,8 @@ export default function Spectator() {
                   className="spectator-back-btn"
                   onClick={() => navigate('/spectator')}
                 >
-                  ← All Events
+                  <ArrowLeftIcon weight="bold" aria-hidden="true" />
+                  All Events
                 </button>
                 {selectedEvent && (
                   <div className="spectator-event-meta spectator-status-cluster">
@@ -416,6 +489,10 @@ export default function Spectator() {
                   </div>
                 )}
               </div>
+
+              {selectedEvent?.status === 'active' && (
+                <UpcomingCalls eventId={selectedEvent.id} />
+              )}
 
               <div className="spectator-tabs">
                 <button
@@ -438,6 +515,14 @@ export default function Spectator() {
                 >
                   Bracket
                 </button>
+                {!finalScoresAvailable && brackets.length > 0 && (
+                  <button
+                    className={`spectator-tab-btn ${activeTab === 'bracketRankings' ? 'active' : ''}`}
+                    onClick={() => navigateToTab('bracketRankings')}
+                  >
+                    Bracket Standings
+                  </button>
+                )}
                 {finalScoresAvailable && (
                   <>
                     <button
@@ -524,7 +609,7 @@ export default function Spectator() {
                                 className="bracket-winner-trophy"
                                 aria-hidden
                               >
-                                🏆
+                                <TrophyIcon weight="duotone" />
                               </span>
                               <span className="bracket-winner-label">
                                 Champion
@@ -666,7 +751,7 @@ export default function Spectator() {
                 </div>
               )}
 
-              {activeTab === 'bracketRankings' && finalScoresAvailable && (
+              {activeTab === 'bracketRankings' && (
                 <div className="spectator-bracket-rankings-view">
                   {brackets.length === 0 ? (
                     <div className="card">
@@ -681,8 +766,10 @@ export default function Spectator() {
                         bracketId={selectedBracketId ?? 0}
                         rankings={bracketRankingsData?.entries ?? null}
                         weight={bracketRankingsData?.weight ?? 1}
-                        loading={bracketRankingsLoading}
+                        // A background refresh keeps the current table.
+                        loading={bracketRankingsLoading && !bracketRankingsData}
                         variant="spectator"
+                        placesOnly={!finalScoresAvailable}
                       />
                     </>
                   )}

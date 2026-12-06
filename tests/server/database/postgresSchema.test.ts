@@ -42,6 +42,7 @@ const EXPECTED_TABLES = [
   'seeding_scores',
   'session',
   'teams',
+  'timing_events',
   'users',
 ];
 

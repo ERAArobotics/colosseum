@@ -6,6 +6,7 @@ import { recalculateSeedingRankings } from './seedingRankings';
 import { recalculateDoubleSeedingRankings } from './doubleSeedingRankings';
 import { bumpQueueVersion, markQueueDirty } from './queueVersion';
 import type { BracketResultType } from '../../shared/bracketResult';
+import { withTimingActor, type TimingActor } from './timingCapture';
 
 /**
  * Pending score submission: set queue to `scored`. Revert/reject: `queued`.
@@ -252,6 +253,7 @@ export interface AcceptEventScoreParams {
   /** null = auto-accept (system); number = admin user id */
   reviewedBy: number | null;
   ipAddress: string | null;
+  timingActor?: TimingActor;
 }
 
 export interface AcceptEventScoreSuccess {
@@ -295,7 +297,10 @@ export type AcceptEventScoreResult =
 export async function acceptEventScore(
   params: AcceptEventScoreParams,
 ): Promise<AcceptEventScoreResult> {
-  const { db, submissionId, force, reviewedBy, ipAddress } = params;
+  const { db, submissionId, force, reviewedBy, ipAddress, timingActor } =
+    params;
+  const transaction: Database['transaction'] = (fn) =>
+    timingActor ? withTimingActor(db, timingActor, fn) : db.transaction(fn);
   const id = String(submissionId);
   const auditAction =
     reviewedBy === null ? 'score_auto_accepted' : 'score_accepted';
@@ -352,7 +357,7 @@ export async function acceptEventScore(
       };
     }
 
-    await db.transaction(async (tx) => {
+    await transaction(async (tx) => {
       await tx.run(
         `INSERT INTO seeding_scores (team_id, round_number, score, score_submission_id, scored_at)
          VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
@@ -529,7 +534,7 @@ export async function acceptEventScore(
       });
     }
 
-    await db.transaction(async (tx) => {
+    await transaction(async (tx) => {
       await tx.run(
         `UPDATE bracket_games SET
           winner_id = ?,
@@ -732,7 +737,7 @@ export async function acceptEventScore(
       };
     }
 
-    await db.transaction(async (tx) => {
+    await transaction(async (tx) => {
       if (conflicts.length > 0) {
         for (const conflict of conflicts) {
           await tx.run('DELETE FROM double_seeding_scores WHERE id = ?', [

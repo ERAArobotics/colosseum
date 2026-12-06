@@ -11,13 +11,15 @@
   background: transparent;
   font: inherit;
   font-weight: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
   color: inherit;
   text-align: inherit;
   cursor: pointer;
 }
 
 .unified-table-sort-btn:hover {
-  opacity: 0.92;
+  color: var(--text-heading);
 }
 
 /* Spectator horizontal scroll: hint (mobile) + right-edge fade when content overflows */
@@ -61,7 +63,6 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.2s ease;
-  /* Uses --text-color so light theme gets a dark edge cue and dark theme a light edge cue */
   background: linear-gradient(
     to right,
     transparent,
@@ -71,4 +72,144 @@
 
 .unified-table-scroll-fade-visible {
   opacity: 1;
+}
+
+/* ------------------------------------------------------------------ */
+/* Phone layout: one card per row, column headers become labels        */
+/* ------------------------------------------------------------------ */
+@media (max-width: 720px) {
+  table.unified-table--stack {
+    display: block;
+    min-width: 0;
+    margin-top: 0.75rem;
+  }
+
+  .unified-table--stack thead,
+  .unified-table--stack tbody {
+    display: block;
+  }
+
+  /* Only sortable headers survive, as a row of sort chips. */
+  .unified-table--stack thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .unified-table--stack thead th {
+    display: none;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .unified-table--stack thead th:has(.unified-table-sort-btn) {
+    display: block;
+  }
+
+  .unified-table--stack thead .unified-table-sort-btn {
+    padding: 0.3125rem 0.625rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+  }
+
+  .unified-table--stack thead th[aria-sort='ascending'] .unified-table-sort-btn,
+  .unified-table--stack
+    thead
+    th[aria-sort='descending']
+    .unified-table-sort-btn {
+    border-color: var(--edition);
+    color: var(--accent-text);
+  }
+
+  .unified-table--stack tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem 1rem;
+    padding: 0.875rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-card);
+  }
+
+  .unified-table--stack tbody tr + tr {
+    margin-top: 0.5rem;
+  }
+
+  .unified-table--stack tbody td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.125rem;
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 0.9375rem;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .unified-table--stack tbody td::before {
+    content: attr(data-label);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .unified-table--stack tbody td [class*='badge'] {
+    white-space: normal;
+  }
+
+  .unified-table--stack tbody td:not([data-label])::before,
+  .unified-table--stack tbody td[data-label='Actions']::before,
+  .unified-table--stack tbody td[colspan]::before {
+    content: none;
+  }
+
+  .unified-table--stack tbody td:empty {
+    display: none;
+  }
+
+  /* Actions close the card: full width, buttons share the row evenly. */
+  .unified-table--stack tbody td[colspan] {
+    grid-column: 1 / -1;
+  }
+
+  .unified-table--stack tbody td[data-label='Actions'] {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .unified-table--stack tbody td[data-label='Actions'] > div {
+    display: contents;
+  }
+
+  .unified-table--stack tbody td[data-label='Actions'] .btn {
+    flex: 1 1 auto;
+    height: 40px;
+    font-size: 0.875rem;
+  }
+
+  .unified-table--stack tbody td[data-label='Actions'] .btn.btn-icon {
+    flex: 0 0 40px;
+    width: 40px;
+  }
+
+  /* The rows are cards already; drop the card around them. */
+  .card:has(.unified-table--stack) {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
 }

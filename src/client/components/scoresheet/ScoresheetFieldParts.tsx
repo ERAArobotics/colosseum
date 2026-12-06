@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { CSSProperties, ReactNode } from 'react';
+import Select from '../ui/Select';
 
 // Presentation pieces shared by the judge form, the admin score review modal,
 // and the template preview. They render already-resolved values; state,
@@ -201,7 +202,7 @@ export function OptionSelect({
     !options?.some((opt) => String(opt.value) === String(value));
 
   return (
-    <select
+    <Select
       className={className}
       value={value ?? ''}
       onChange={onChange ? (e) => onChange(e.target.value) : undefined}
@@ -216,7 +217,7 @@ export function OptionSelect({
         </option>
       ))}
       {hasUnknownValue && <option value={value}>{value}</option>}
-    </select>
+    </Select>
   );
 }
 

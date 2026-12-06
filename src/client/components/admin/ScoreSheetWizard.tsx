@@ -9,6 +9,7 @@ import { stripLegacyInitialsFields } from '../../../shared/teamInitials';
 import { apiFetch } from '../../utils/api';
 import Modal from '../Modal';
 import type { ToastNotifier } from '../Toast';
+import { ListNumbersIcon, TrophyIcon, UsersThreeIcon } from '../icons';
 
 interface FieldTemplate {
   id: number;
@@ -275,29 +276,19 @@ export default function ScoreSheetWizard({
       {currentStep === 'type' && (
         <div>
           <h4>Choose Score Sheet Type</h4>
-          <p
-            style={{
-              color: 'var(--secondary-color)',
-              marginBottom: '1.5rem',
-            }}
-          >
+          <p className="modal-lead">
             Select whether this is for seeding rounds or double elimination
             bracket.
           </p>
 
           <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem' }}>
             <button
-              className={`btn ${sheetType === 'seeding' ? 'btn-primary' : 'btn-secondary'}`}
+              className={`choice-card btn ${sheetType === 'seeding' ? 'btn-primary' : 'btn-secondary'}`}
               onClick={() => setSheetType('seeding')}
-              style={{
-                flex: 1,
-                padding: '2rem',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem',
-              }}
             >
-              <div style={{ fontSize: '2rem' }}>📊</div>
+              <div className="choice-icon">
+                <ListNumbersIcon weight="duotone" aria-hidden="true" />
+              </div>
               <div style={{ fontWeight: 'bold' }}>Seeding</div>
               <div style={{ fontSize: '0.85rem', opacity: 0.9 }}>
                 For qualification rounds
@@ -305,17 +296,12 @@ export default function ScoreSheetWizard({
             </button>
 
             <button
-              className={`btn ${sheetType === 'double_seeding' ? 'btn-primary' : 'btn-secondary'}`}
+              className={`choice-card btn ${sheetType === 'double_seeding' ? 'btn-primary' : 'btn-secondary'}`}
               onClick={() => setSheetType('double_seeding')}
-              style={{
-                flex: 1,
-                padding: '2rem',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem',
-              }}
             >
-              <div style={{ fontSize: '2rem' }}>👥</div>
+              <div className="choice-icon">
+                <UsersThreeIcon weight="duotone" aria-hidden="true" />
+              </div>
               <div style={{ fontWeight: 'bold' }}>Double Seeding</div>
               <div style={{ fontSize: '0.85rem', opacity: 0.9 }}>
                 Paired rounds, per-side scores
@@ -323,17 +309,12 @@ export default function ScoreSheetWizard({
             </button>
 
             <button
-              className={`btn ${sheetType === 'de' ? 'btn-primary' : 'btn-secondary'}`}
+              className={`choice-card btn ${sheetType === 'de' ? 'btn-primary' : 'btn-secondary'}`}
               onClick={() => setSheetType('de')}
-              style={{
-                flex: 1,
-                padding: '2rem',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.5rem',
-              }}
             >
-              <div style={{ fontSize: '2rem' }}>🏆</div>
+              <div className="choice-icon">
+                <TrophyIcon weight="duotone" aria-hidden="true" />
+              </div>
               <div style={{ fontWeight: 'bold' }}>Double Elimination</div>
               <div style={{ fontSize: '0.85rem', opacity: 0.9 }}>
                 For bracket games
@@ -347,12 +328,7 @@ export default function ScoreSheetWizard({
       {currentStep === 'template' && (
         <div>
           <h4>Select Scoring Fields Template</h4>
-          <p
-            style={{
-              color: 'var(--secondary-color)',
-              marginBottom: '1.5rem',
-            }}
-          >
+          <p className="modal-lead">
             Choose a pre-made template with detailed scoring fields, or use
             basic fields. Templates work for both seeding and DE score sheets.
           </p>
@@ -390,15 +366,8 @@ export default function ScoreSheetWizard({
             >
               {/* None selected option */}
               <button
-                className={`btn ${!selectedTemplate ? 'btn-primary' : 'btn-secondary'}`}
+                className={`choice-card btn ${!selectedTemplate ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => setSelectedTemplate(null)}
-                style={{
-                  padding: '1rem',
-                  textAlign: 'left',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}
               >
                 <div>
                   <div style={{ fontWeight: 'bold' }}>
@@ -415,15 +384,8 @@ export default function ScoreSheetWizard({
               {fieldTemplates.map((template) => (
                 <button
                   key={template.id}
-                  className={`btn ${selectedTemplate?.id === template.id ? 'btn-primary' : 'btn-secondary'}`}
+                  className={`choice-card btn ${selectedTemplate?.id === template.id ? 'btn-primary' : 'btn-secondary'}`}
                   onClick={() => setSelectedTemplate(template)}
-                  style={{
-                    padding: '1rem',
-                    textAlign: 'left',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                  }}
                 >
                   <div>
                     <div style={{ fontWeight: 'bold' }}>{template.name}</div>
@@ -523,12 +485,7 @@ export default function ScoreSheetWizard({
       {currentStep === 'review' && (
         <div>
           <h4>Review & Generate</h4>
-          <p
-            style={{
-              color: 'var(--secondary-color)',
-              marginBottom: '1.5rem',
-            }}
-          >
+          <p className="modal-lead">
             Review your selections below. Click "Generate" to create the score
             sheet.
           </p>

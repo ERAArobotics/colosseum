@@ -29,6 +29,7 @@ import queueRoutes from './routes/queue';
 import auditRoutes from './routes/audit';
 import documentationScoresRoutes from './routes/documentationScores';
 import awardsRoutes from './routes/awards';
+import timingRoutes from './routes/timing';
 import { errorHandler } from './middleware/errorHandler';
 
 const app = express();
@@ -143,6 +144,7 @@ app.use('/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/scoresheet', scoresheetRoutes);
 app.use('/field-templates', fieldTemplatesRoutes);
+app.use('/api/timing', timingRoutes);
 app.use('/api', apiRoutes);
 app.use('/scores', scoresRoutes);
 app.use('/chat', chatRoutes);

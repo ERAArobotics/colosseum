@@ -5,6 +5,7 @@ import {
   seedAdminSession,
   setSessionCookie,
 } from './helpers/session';
+import { chooseOption, listOptions } from './helpers/select';
 
 /* ------------------------------------------------------------------ */
 /*  Constants                                                         */
@@ -166,13 +167,6 @@ test.describe('Team initials E2E', () => {
   test('a disqualification cannot be submitted until both teams initial', async ({
     page,
   }) => {
-    // Record alerts and accept the DQ confirmation.
-    const dialogs: string[] = [];
-    page.on('dialog', async (dialog) => {
-      dialogs.push(dialog.message());
-      await dialog.accept();
-    });
-
     await page.goto('/judge');
     await page.locator('.template-card', { hasText: TEMPLATE_NAME }).click();
     await page
@@ -183,12 +177,16 @@ test.describe('Team initials E2E', () => {
 
     const gameSelect = page
       .locator('.scoresheet-header-fields')
-      .locator('select')
+      .locator('button.ui-select-trigger')
       .first();
-    await expect(gameSelect.locator(`option[value="${gameId}"]`)).toBeAttached({
-      timeout: 10_000,
-    });
-    await gameSelect.selectOption(String(gameId));
+    await expect
+      .poll(
+        async () =>
+          (await listOptions(gameSelect)).map((option) => option.value),
+        { timeout: 10_000 },
+      )
+      .toContain(String(gameId));
+    await chooseOption(gameSelect, String(gameId));
 
     const teamAScore = page
       .locator('.scoresheet-column')
@@ -218,9 +216,11 @@ test.describe('Team initials E2E', () => {
       name: 'Submit Disqualification',
     });
     await submit.click();
-    await expect
-      .poll(() => dialogs.at(-1))
-      .toContain(`Team ${TEAM_B.number} must initial the score sheet`);
+    const notice = page.locator('dialog[open]');
+    await expect(notice).toContainText(
+      `Team ${TEAM_B.number} must initial the score sheet`,
+    );
+    await notice.getByRole('button', { name: 'OK' }).click();
     await expect(teamBInitials).toBeFocused();
 
     // A score change after both teams initialed clears their initials.
@@ -236,6 +236,7 @@ test.describe('Team initials E2E', () => {
     await teamAInitials.fill('a.b');
     await teamBInitials.fill('cd');
     await submit.click();
+    await page.getByRole('button', { name: 'Submit', exact: true }).click();
     await expect(page.getByText('Score submitted successfully!')).toBeVisible({
       timeout: 5_000,
     });
@@ -259,7 +260,7 @@ test.describe('Team initials E2E', () => {
       timeout: 15_000,
     });
 
-    await page.locator('select.field-input').nth(1).selectOption('bracket');
+    await chooseOption(page.locator('button.field-input').nth(1), 'bracket');
     const pendingRow = page
       .locator('table tbody tr')
       .filter({ hasText: 'Pending' })

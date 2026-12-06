@@ -46,11 +46,7 @@
 }
 
 .active-sort-col {
-  background-color: color-mix(
-    in srgb,
-    var(--primary-color) 14%,
-    var(--card-bg)
-  );
+  background-color: color-mix(in srgb, var(--primary-color) 6%, var(--card-bg));
 }
 
 .header-label-short {
@@ -204,53 +200,49 @@
 .seeding-table-spectator .sticky-col.active-sort-col,
 .seeding-table-spectator tbody tr:nth-child(even) .sticky-col.active-sort-col,
 .seeding-table-spectator tbody tr:hover .sticky-col.active-sort-col {
-  background-color: color-mix(
-    in srgb,
-    var(--primary-color) 14%,
-    var(--card-bg)
-  );
+  background-color: color-mix(in srgb, var(--primary-color) 6%, var(--card-bg));
 }
 
 /* Medal / top-3 row emphasis (bracket DE rankings + spectator awards tables) */
 .seeding-table tbody tr.ranking-row-gold td {
-  background: rgba(234, 179, 8, 0.08);
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
 }
 
 .seeding-table tbody tr.ranking-row-silver td {
-  background: rgba(148, 163, 184, 0.1);
+  background: color-mix(in srgb, var(--silver) 10%, transparent);
 }
 
 .seeding-table tbody tr.ranking-row-bronze td {
-  background: rgba(180, 120, 60, 0.08);
+  background: color-mix(in srgb, var(--bronze) 8%, transparent);
 }
 
 .seeding-table .ranking-row-gold .rank-cell strong {
-  color: #b8860b;
+  color: var(--gold);
 }
 
 .seeding-table .ranking-row-silver .rank-cell strong {
-  color: #64748b;
+  color: var(--silver);
 }
 
 .seeding-table .ranking-row-bronze .rank-cell strong {
-  color: #92400e;
+  color: var(--bronze);
 }
 
 .seeding-table-spectator .ranking-row-gold .sticky-col {
-  background-color: color-mix(in srgb, #eab308 8%, var(--card-bg));
+  background-color: color-mix(in srgb, var(--gold) 8%, var(--card-bg));
 }
 
 .seeding-table-spectator .ranking-row-silver .sticky-col {
-  background-color: color-mix(in srgb, #94a3b8 10%, var(--card-bg));
+  background-color: color-mix(in srgb, var(--silver) 10%, var(--card-bg));
 }
 
 .seeding-table-spectator .ranking-row-bronze .sticky-col {
-  background-color: color-mix(in srgb, #b4783c 8%, var(--card-bg));
+  background-color: color-mix(in srgb, var(--bronze) 8%, var(--card-bg));
 }
 
 .seeding-table-spectator tbody tr.ranking-row-gold:nth-child(even) .sticky-col,
 .seeding-table-spectator tbody tr.ranking-row-gold:hover .sticky-col {
-  background-color: color-mix(in srgb, #eab308 8%, var(--card-bg));
+  background-color: color-mix(in srgb, var(--gold) 8%, var(--card-bg));
 }
 
 .seeding-table-spectator
@@ -258,7 +250,7 @@
   tr.ranking-row-silver:nth-child(even)
   .sticky-col,
 .seeding-table-spectator tbody tr.ranking-row-silver:hover .sticky-col {
-  background-color: color-mix(in srgb, #94a3b8 10%, var(--card-bg));
+  background-color: color-mix(in srgb, var(--silver) 10%, var(--card-bg));
 }
 
 .seeding-table-spectator
@@ -266,7 +258,7 @@
   tr.ranking-row-bronze:nth-child(even)
   .sticky-col,
 .seeding-table-spectator tbody tr.ranking-row-bronze:hover .sticky-col {
-  background-color: color-mix(in srgb, #b4783c 8%, var(--card-bg));
+  background-color: color-mix(in srgb, var(--bronze) 8%, var(--card-bg));
 }
 
 .seeding-table-spectator tbody tr.ranking-row-gold .sticky-col.active-sort-col,
@@ -302,11 +294,7 @@
   tbody
   tr.ranking-row-bronze:hover
   .sticky-col.active-sort-col {
-  background-color: color-mix(
-    in srgb,
-    var(--primary-color) 14%,
-    var(--card-bg)
-  );
+  background-color: color-mix(in srgb, var(--primary-color) 6%, var(--card-bg));
 }
 
 /* Summary */
@@ -316,189 +304,6 @@
   border-top: 1px solid var(--border-color);
   font-size: 0.875rem;
   color: var(--secondary-color);
-}
-
-/* Dark mode adjustments */
-[data-theme='dark'] .seeding-table th {
-  background-color: var(--bg-color);
-}
-
-[data-theme='dark'] .seeding-table tbody tr:hover {
-  background-color: var(--bg-color);
-}
-
-[data-theme='dark'] .active-sort-col {
-  background-color: color-mix(
-    in srgb,
-    var(--primary-color) 20%,
-    var(--card-bg)
-  );
-}
-
-[data-theme='dark'] .seeding-table-spectator tbody tr:nth-child(even) {
-  background-color: color-mix(in srgb, var(--border-color) 34%, var(--card-bg));
-}
-
-[data-theme='dark'] .seeding-table-spectator tbody tr:hover {
-  background-color: color-mix(
-    in srgb,
-    var(--primary-color) 16%,
-    var(--card-bg)
-  );
-}
-
-[data-theme='dark'] .seeding-table-spectator th.sticky-col,
-[data-theme='dark'] .seeding-table-spectator td.sticky-col {
-  background-color: var(--card-bg);
-}
-
-[data-theme='dark']
-  .seeding-table-spectator
-  tbody
-  tr:nth-child(even)
-  .sticky-col {
-  background-color: color-mix(in srgb, var(--border-color) 34%, var(--card-bg));
-}
-
-[data-theme='dark'] .seeding-table-spectator tbody tr:hover .sticky-col {
-  background-color: color-mix(
-    in srgb,
-    var(--primary-color) 16%,
-    var(--card-bg)
-  );
-}
-
-[data-theme='dark'] .seeding-table-spectator .sticky-col.active-sort-col,
-[data-theme='dark']
-  .seeding-table-spectator
-  tbody
-  tr:nth-child(even)
-  .sticky-col.active-sort-col,
-[data-theme='dark']
-  .seeding-table-spectator
-  tbody
-  tr:hover
-  .sticky-col.active-sort-col {
-  background-color: color-mix(
-    in srgb,
-    var(--primary-color) 20%,
-    var(--card-bg)
-  );
-}
-
-[data-theme='dark'] .seeding-table tbody tr.ranking-row-gold td {
-  background: color-mix(in srgb, #eab308 14%, var(--card-bg));
-}
-
-[data-theme='dark'] .seeding-table tbody tr.ranking-row-silver td {
-  background: color-mix(in srgb, #94a3b8 16%, var(--card-bg));
-}
-
-[data-theme='dark'] .seeding-table tbody tr.ranking-row-bronze td {
-  background: color-mix(in srgb, #b4783c 14%, var(--card-bg));
-}
-
-[data-theme='dark'] .seeding-table-spectator .ranking-row-gold .sticky-col {
-  background-color: color-mix(in srgb, #eab308 14%, var(--card-bg));
-}
-
-[data-theme='dark'] .seeding-table-spectator .ranking-row-silver .sticky-col {
-  background-color: color-mix(in srgb, #94a3b8 16%, var(--card-bg));
-}
-
-[data-theme='dark'] .seeding-table-spectator .ranking-row-bronze .sticky-col {
-  background-color: color-mix(in srgb, #b4783c 14%, var(--card-bg));
-}
-
-[data-theme='dark']
-  .seeding-table-spectator
-  tbody
-  tr.ranking-row-gold:nth-child(even)
-  .sticky-col,
-[data-theme='dark']
-  .seeding-table-spectator
-  tbody
-  tr.ranking-row-gold:hover
-  .sticky-col {
-  background-color: color-mix(in srgb, #eab308 14%, var(--card-bg));
-}
-
-[data-theme='dark']
-  .seeding-table-spectator
-  tbody
-  tr.ranking-row-silver:nth-child(even)
-  .sticky-col,
-[data-theme='dark']
-  .seeding-table-spectator
-  tbody
-  tr.ranking-row-silver:hover
-  .sticky-col {
-  background-color: color-mix(in srgb, #94a3b8 16%, var(--card-bg));
-}
-
-[data-theme='dark']
-  .seeding-table-spectator
-  tbody
-  tr.ranking-row-bronze:nth-child(even)
-  .sticky-col,
-[data-theme='dark']
-  .seeding-table-spectator
-  tbody
-  tr.ranking-row-bronze:hover
-  .sticky-col {
-  background-color: color-mix(in srgb, #b4783c 14%, var(--card-bg));
-}
-
-[data-theme='dark']
-  .seeding-table-spectator
-  tbody
-  tr.ranking-row-gold
-  .sticky-col.active-sort-col,
-[data-theme='dark']
-  .seeding-table-spectator
-  tbody
-  tr.ranking-row-gold:nth-child(even)
-  .sticky-col.active-sort-col,
-[data-theme='dark']
-  .seeding-table-spectator
-  tbody
-  tr.ranking-row-gold:hover
-  .sticky-col.active-sort-col,
-[data-theme='dark']
-  .seeding-table-spectator
-  tbody
-  tr.ranking-row-silver
-  .sticky-col.active-sort-col,
-[data-theme='dark']
-  .seeding-table-spectator
-  tbody
-  tr.ranking-row-silver:nth-child(even)
-  .sticky-col.active-sort-col,
-[data-theme='dark']
-  .seeding-table-spectator
-  tbody
-  tr.ranking-row-silver:hover
-  .sticky-col.active-sort-col,
-[data-theme='dark']
-  .seeding-table-spectator
-  tbody
-  tr.ranking-row-bronze
-  .sticky-col.active-sort-col,
-[data-theme='dark']
-  .seeding-table-spectator
-  tbody
-  tr.ranking-row-bronze:nth-child(even)
-  .sticky-col.active-sort-col,
-[data-theme='dark']
-  .seeding-table-spectator
-  tbody
-  tr.ranking-row-bronze:hover
-  .sticky-col.active-sort-col {
-  background-color: color-mix(
-    in srgb,
-    var(--primary-color) 20%,
-    var(--card-bg)
-  );
 }
 
 /* Responsive */
@@ -587,4 +392,45 @@
   .seeding-table-spectator .header-label-short {
     display: inline;
   }
+}
+
+.ranking-live-ceiling {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.ranking-live-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ranking-live-state::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.ranking-live-state--winners {
+  color: var(--success-fg);
+}
+
+.ranking-live-state--redemption {
+  color: var(--warning-fg);
+}
+
+.ranking-live-state--eliminated {
+  color: var(--text-muted);
+}
+
+.ranking-row-eliminated td {
+  color: var(--text-muted);
 }

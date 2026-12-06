@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import {
   Link,
   useLocation,
@@ -6,7 +6,6 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { useTheme } from '../contexts/ThemeContext';
 import { useEvent } from '../contexts/EventContext';
 import {
   getEventStatusClass,
@@ -15,6 +14,7 @@ import {
 } from '../utils/eventStatus';
 import { adminEventPath, adminEventsPath, isAdminView } from '../utils/routes';
 import './Navbar.css';
+import Select, { type SelectChangeEvent } from './ui/Select';
 
 const Modal = lazy(() => import('./Modal'));
 
@@ -23,7 +23,7 @@ function AdminEventSelector() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const handleEventChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  const handleEventChange = (e: SelectChangeEvent) => {
     const id = e.target.value ? Number(e.target.value) : null;
     selectEventById(id);
     if (id) {
@@ -37,7 +37,7 @@ function AdminEventSelector() {
 
   return (
     <div className="nav-event-selector">
-      <select
+      <Select
         className="event-dropdown"
         value={selectedEvent?.id || ''}
         onChange={handleEventChange}
@@ -48,7 +48,7 @@ function AdminEventSelector() {
             {event.name} ({getEventStatusLabel(event.status)})
           </option>
         ))}
-      </select>
+      </Select>
       {selectedEvent && (
         <div className="event-details-mini">
           <span
@@ -68,7 +68,6 @@ function AdminEventSelector() {
 export default function Navbar() {
   const location = useLocation();
   const { user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const [isAboutOpen, setIsAboutOpen] = useState(false);
 
   const isAdmin = location.pathname.startsWith('/admin');
@@ -80,24 +79,24 @@ export default function Navbar() {
     window.location.href = '/auth/google';
   };
 
+  const context = isAdmin ? 'Admin' : isJudge ? 'Judge' : null;
+  const brand = (
+    <>
+      <h1 className="brand-wordmark with-stop">Colosseum</h1>
+      {context && <span className="brand-context">{context}</span>}
+    </>
+  );
+
   return (
     <>
       <nav className="navbar">
         <div className="nav-container">
           <div className="nav-brand">
             {isSpectator ? (
-              <span className="brand-link brand-link--spectator">
-                <h1>
-                  🏛️ Colosseum
-                  {isAdmin ? ' Admin' : isJudge ? ' - Judge' : ''}
-                </h1>
-              </span>
+              <span className="brand-link brand-link--spectator">{brand}</span>
             ) : (
               <Link to="/" className="brand-link">
-                <h1>
-                  🏛️ Colosseum
-                  {isAdmin ? ' Admin' : isJudge ? ' - Judge' : ''}
-                </h1>
+                {brand}
               </Link>
             )}
           </div>
@@ -112,20 +111,12 @@ export default function Navbar() {
             >
               About
             </button>
-            <button className="nav-item theme-toggle" onClick={toggleTheme}>
-              <span className="theme-icon">
-                {theme === 'dark' ? '☀️' : '🌙'}
-              </span>
-              <span className="theme-label">
-                {theme === 'dark' ? 'Light' : 'Dark'}
-              </span>
-            </button>
             {user ? (
               <>
-                <button className="nav-item btn-secondary" onClick={logout}>
+                <span className="user-info">{user.name}</span>
+                <button className="nav-item nav-item--outline" onClick={logout}>
                   Logout
                 </button>
-                <span className="user-info">{user.name}</span>
               </>
             ) : (
               isHome && (

@@ -20,6 +20,8 @@ import { apiFetch } from '../../utils/api';
 import type { TeamSummary } from '../../types/teams';
 import Modal from '../Modal';
 import './AwardsTab.css';
+import ActionMenu from '../ActionMenu';
+import Select from '../ui/Select';
 
 const ZERO_COMPONENT_LABELS: Record<ZeroScoreComponent, string> = {
   documentation: 'documentation',
@@ -648,115 +650,67 @@ export default function AwardsTab() {
     group: EventAward[],
     idx: number,
   ) => (
-    <div
-      key={award.id}
-      className="card"
-      style={{
-        marginBottom: '1rem',
-        border: '1px solid var(--border-color)',
-      }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          flexWrap: 'wrap',
-          gap: '0.5rem',
-        }}
-      >
+    <article key={award.id} className="award-card">
+      <header className="award-card-header">
         <div>
-          <strong>{award.name}</strong>
+          <strong className="award-name">{award.name}</strong>
           <span className="award-type-badge">
             {AWARD_TYPE_LABELS[award.award_type ?? DEFAULT_AWARD_TYPE]}
           </span>
           {award.description && (
-            <p
-              style={{
-                color: 'var(--secondary-color)',
-                margin: '0.25rem 0 0',
-              }}
-            >
-              {award.description}
-            </p>
+            <p className="award-description">{award.description}</p>
           )}
         </div>
-        <div style={{ display: 'flex', gap: '0.25rem' }}>
+        <div className="award-card-actions">
           <button
-            className="btn btn-secondary"
-            disabled={idx === 0}
-            onClick={() => handleMoveAward(award, -1, group)}
-            title="Move up"
-          >
-            ▲
-          </button>
-          <button
-            className="btn btn-secondary"
-            disabled={idx === group.length - 1}
-            onClick={() => handleMoveAward(award, 1, group)}
-            title="Move down"
-          >
-            ▼
-          </button>
-          <button
-            className="btn btn-secondary"
+            className="btn btn-secondary btn-sm"
             onClick={() => handleEditAward(award)}
           >
             Edit
           </button>
-          <button
-            className="btn btn-danger"
-            onClick={() => handleDeleteAward(award)}
-          >
-            Delete
-          </button>
+          <ActionMenu
+            label={`More actions for ${award.name}`}
+            items={[
+              {
+                label: 'Move up',
+                disabled: idx === 0,
+                onSelect: () => handleMoveAward(award, -1, group),
+              },
+              {
+                label: 'Move down',
+                disabled: idx === group.length - 1,
+                onSelect: () => handleMoveAward(award, 1, group),
+              },
+              {
+                label: 'Delete',
+                danger: true,
+                onSelect: () => handleDeleteAward(award),
+              },
+            ]}
+          />
         </div>
-      </div>
+      </header>
 
-      {/* Recipients */}
-      <div style={{ marginTop: '0.75rem' }}>
-        <strong style={{ fontSize: '0.9rem' }}>Recipients</strong>
-
-        <div style={{ marginTop: '0.5rem' }}>
-          <strong style={{ fontSize: '0.85rem' }}>Teams:</strong>
-          {award.recipients.length === 0 ? (
-            <span
-              style={{
-                color: 'var(--secondary-color)',
-                marginLeft: '0.5rem',
-              }}
-            >
-              None
-            </span>
-          ) : (
-            <ul
-              style={{
-                margin: '0.25rem 0 0',
-                paddingLeft: '1.25rem',
-              }}
-            >
-              {award.recipients.map((r) => (
-                <li key={r.team_id}>
-                  #{r.team_number} {r.team_name}
-                  <button
-                    className="btn btn-danger"
-                    style={{
-                      marginLeft: '0.5rem',
-                      padding: '0.1rem 0.4rem',
-                      fontSize: '0.75rem',
-                    }}
-                    onClick={() => handleRemoveRecipient(award.id, r.team_id)}
-                  >
-                    ×
-                  </button>
-                </li>
-              ))}
-            </ul>
+      <div className="award-recipients">
+        <span className="award-recipients-label">Teams</span>
+        <div className="award-recipient-list">
+          {award.recipients.length === 0 && (
+            <span className="award-recipients-empty">None</span>
           )}
-
+          {award.recipients.map((r) => (
+            <span key={r.team_id} className="award-recipient">
+              #{r.team_number} {r.team_name}
+              <button
+                className="award-recipient-remove"
+                aria-label={`Remove ${r.team_name}`}
+                onClick={() => handleRemoveRecipient(award.id, r.team_id)}
+              >
+                ×
+              </button>
+            </span>
+          ))}
           <button
-            className="btn btn-secondary"
-            style={{ marginTop: '0.5rem', fontSize: '0.85rem' }}
+            className="btn btn-secondary btn-sm"
             onClick={() => {
               setRecipientModalAward(award);
               setAddingIndividualForAwardId(null);
@@ -766,55 +720,25 @@ export default function AwardsTab() {
           </button>
         </div>
 
-        <div style={{ marginTop: '0.75rem' }}>
-          <strong style={{ fontSize: '0.85rem' }}>Individuals:</strong>
-          {award.individual_recipients.length === 0 ? (
-            <span
-              style={{
-                color: 'var(--secondary-color)',
-                marginLeft: '0.5rem',
-              }}
-            >
-              None
-            </span>
-          ) : (
-            <ul
-              style={{
-                margin: '0.25rem 0 0',
-                paddingLeft: '1.25rem',
-              }}
-            >
-              {award.individual_recipients.map((r) => (
-                <li key={r.id}>
-                  {formatIndividualRecipient(r)}
-                  <button
-                    className="btn btn-danger"
-                    style={{
-                      marginLeft: '0.5rem',
-                      padding: '0.1rem 0.4rem',
-                      fontSize: '0.75rem',
-                    }}
-                    onClick={() =>
-                      handleRemoveIndividualRecipient(award.id, r.id)
-                    }
-                  >
-                    ×
-                  </button>
-                </li>
-              ))}
-            </ul>
+        <span className="award-recipients-label">Individuals</span>
+        <div className="award-recipient-list">
+          {award.individual_recipients.length === 0 && (
+            <span className="award-recipients-empty">None</span>
           )}
-
+          {award.individual_recipients.map((r) => (
+            <span key={r.id} className="award-recipient">
+              {formatIndividualRecipient(r)}
+              <button
+                className="award-recipient-remove"
+                aria-label={`Remove ${r.name}`}
+                onClick={() => handleRemoveIndividualRecipient(award.id, r.id)}
+              >
+                ×
+              </button>
+            </span>
+          ))}
           {addingIndividualForAwardId === award.id ? (
-            <div
-              style={{
-                display: 'flex',
-                gap: '0.5rem',
-                marginTop: '0.5rem',
-                alignItems: 'center',
-                flexWrap: 'wrap',
-              }}
-            >
+            <div className="award-individual-form">
               <input
                 className="field-input"
                 type="text"
@@ -822,13 +746,11 @@ export default function AwardsTab() {
                 value={individualName}
                 maxLength={MAX_INDIVIDUAL_RECIPIENT_NAME_LENGTH}
                 onChange={(e) => setIndividualName(e.target.value)}
-                style={{ maxWidth: '200px' }}
               />
-              <select
+              <Select
                 className="field-input"
                 value={individualTeamId}
                 onChange={(e) => setIndividualTeamId(e.target.value)}
-                style={{ maxWidth: '220px' }}
               >
                 <option value="">— No team —</option>
                 {teams.map((t) => (
@@ -836,16 +758,16 @@ export default function AwardsTab() {
                     #{t.team_number} {t.team_name}
                   </option>
                 ))}
-              </select>
+              </Select>
               <button
-                className="btn btn-primary"
+                className="btn btn-primary btn-sm"
                 disabled={!individualName.trim()}
                 onClick={() => handleAddIndividualRecipient(award.id)}
               >
                 Add
               </button>
               <button
-                className="btn btn-secondary"
+                className="btn btn-secondary btn-sm"
                 onClick={() => {
                   setAddingIndividualForAwardId(null);
                   setIndividualName('');
@@ -857,8 +779,7 @@ export default function AwardsTab() {
             </div>
           ) : (
             <button
-              className="btn btn-secondary"
-              style={{ marginTop: '0.5rem', fontSize: '0.85rem' }}
+              className="btn btn-secondary btn-sm"
               onClick={() => {
                 setAddingIndividualForAwardId(award.id);
                 setIndividualName('');
@@ -870,7 +791,7 @@ export default function AwardsTab() {
           )}
         </div>
       </div>
-    </div>
+    </article>
   );
 
   return (
@@ -1015,7 +936,7 @@ export default function AwardsTab() {
             </div>
             <div className="form-group">
               <label htmlFor="tmpl-type">Award type *</label>
-              <select
+              <Select
                 id="tmpl-type"
                 className="field-input"
                 value={templateForm.award_type}
@@ -1028,16 +949,9 @@ export default function AwardsTab() {
               >
                 <option value="trophy">Trophy</option>
                 <option value="certificate">Certificate</option>
-              </select>
+              </Select>
             </div>
-            <div
-              style={{
-                display: 'flex',
-                gap: '0.5rem',
-                justifyContent: 'flex-end',
-                marginTop: '1.5rem',
-              }}
-            >
+            <div className="modal-actions">
               <button
                 type="button"
                 className="btn btn-secondary"
@@ -1092,7 +1006,7 @@ export default function AwardsTab() {
             ) => (
               <div className="form-group">
                 <label htmlFor={id}>Award type</label>
-                <select
+                <Select
                   id={id}
                   className="field-input"
                   style={selectStyle}
@@ -1104,14 +1018,14 @@ export default function AwardsTab() {
                 >
                   <option value="trophy">Trophy</option>
                   <option value="certificate">Certificate</option>
-                </select>
+                </Select>
               </div>
             );
             return (
               <>
                 <div className="form-group">
                   <label htmlFor="auto-de-top-n">Top N DE placements</label>
-                  <select
+                  <Select
                     id="auto-de-top-n"
                     className="field-input"
                     style={selectStyle}
@@ -1129,7 +1043,7 @@ export default function AwardsTab() {
                         {n === 0 ? '0 (disabled)' : n}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 {typeSelect(
                   'auto-de-award-type',
@@ -1140,7 +1054,7 @@ export default function AwardsTab() {
                   <label htmlFor="auto-bracket-top-n">
                     Top N per-bracket overall placements
                   </label>
-                  <select
+                  <Select
                     id="auto-bracket-top-n"
                     className="field-input"
                     style={selectStyle}
@@ -1158,7 +1072,7 @@ export default function AwardsTab() {
                         {n === 0 ? '0 (disabled)' : n}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                   <p
                     style={{
                       color: 'var(--secondary-color)',
@@ -1179,7 +1093,7 @@ export default function AwardsTab() {
                   <label htmlFor="auto-seeding-top-n">
                     Top N seeding places
                   </label>
-                  <select
+                  <Select
                     id="auto-seeding-top-n"
                     className="field-input"
                     style={selectStyle}
@@ -1197,7 +1111,7 @@ export default function AwardsTab() {
                         {n === 0 ? '0 (disabled)' : n}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 {typeSelect(
                   'auto-seeding-award-type',
@@ -1360,14 +1274,7 @@ export default function AwardsTab() {
             </div>
           )}
 
-          <div
-            style={{
-              display: 'flex',
-              gap: '0.5rem',
-              justifyContent: 'flex-end',
-              marginTop: '1rem',
-            }}
-          >
+          <div className="modal-actions">
             <button
               type="button"
               className="btn btn-secondary"
@@ -1461,7 +1368,7 @@ export default function AwardsTab() {
             {!editingAward && awardForm.mode === 'template' && (
               <div className="form-group">
                 <label htmlFor="award-tmpl">Template *</label>
-                <select
+                <Select
                   id="award-tmpl"
                   className="field-input"
                   value={awardForm.template_award_id}
@@ -1485,7 +1392,7 @@ export default function AwardsTab() {
                       {AWARD_TYPE_LABELS[t.award_type ?? DEFAULT_AWARD_TYPE]})
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             )}
 
@@ -1524,7 +1431,7 @@ export default function AwardsTab() {
 
             <div className="form-group">
               <label htmlFor="award-type">Award type *</label>
-              <select
+              <Select
                 id="award-type"
                 className="field-input"
                 value={awardForm.award_type}
@@ -1537,17 +1444,10 @@ export default function AwardsTab() {
               >
                 <option value="trophy">Trophy</option>
                 <option value="certificate">Certificate</option>
-              </select>
+              </Select>
             </div>
 
-            <div
-              style={{
-                display: 'flex',
-                gap: '0.5rem',
-                justifyContent: 'flex-end',
-                marginTop: '1.5rem',
-              }}
-            >
+            <div className="modal-actions">
               <button
                 type="button"
                 className="btn btn-secondary"

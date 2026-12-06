@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { closeE2eDb, e2eDb } from './helpers/db';
 import { readSession, writeSession } from './helpers/session';
+import { chooseOption } from './helpers/select';
 
 /* ------------------------------------------------------------------ */
 /*  Constants                                                         */
@@ -272,8 +273,8 @@ test.describe('Judge Scoring E2E', () => {
     const queueSelect = page
       .locator('.score-field')
       .filter({ hasText: 'Select from Queue' })
-      .locator('select');
-    await queueSelect.selectOption({
+      .locator('button.ui-select-trigger');
+    await chooseOption(queueSelect, {
       label: `#${TEAM_NUMBER} ${TEAM_NAME} \u2013 Round 1`,
     });
 
@@ -339,8 +340,8 @@ test.describe('Judge Scoring E2E', () => {
     const queueSelect = page
       .locator('.score-field')
       .filter({ hasText: 'Select from Queue' })
-      .locator('select');
-    await queueSelect.selectOption({
+      .locator('button.ui-select-trigger');
+    await chooseOption(queueSelect, {
       label: `#${TEAM_NUMBER} ${TEAM_NAME} \u2013 Round 2`,
     });
 

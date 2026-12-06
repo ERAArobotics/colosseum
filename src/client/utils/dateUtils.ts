@@ -7,6 +7,16 @@ export function toDateOnlyString(dateStr: string | null | undefined): string {
   return match ? match[0] : '';
 }
 
+const pad = (n: number) => String(n).padStart(2, '0');
+
+export function europeanDate(date: Date): string {
+  return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()}`;
+}
+
+export function europeanTime(date: Date): string {
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 /**
  * Formats an ISO UTC timestamp from the API for display in the user's local
  * timezone.
@@ -20,7 +30,7 @@ export function formatDateTime(dateString: string | null | undefined): string {
     return dateString;
   }
 
-  return date.toLocaleString();
+  return `${europeanDate(date)} ${europeanTime(date)}`;
 }
 
 /**
@@ -32,7 +42,7 @@ export function formatDate(dateString: string | null | undefined): string {
   const date = new Date(dateString);
   if (isNaN(date.getTime())) return dateString;
 
-  return date.toLocaleDateString();
+  return europeanDate(date);
 }
 
 /**
@@ -50,17 +60,7 @@ export function formatCalledAt(dateString: string | null | undefined): string {
     date.getMonth() === now.getMonth() &&
     date.getFullYear() === now.getFullYear();
 
-  if (isToday) {
-    return date.toLocaleTimeString(undefined, {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  }
+  if (isToday) return europeanTime(date);
 
-  return date.toLocaleString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}. ${europeanTime(date)}`;
 }

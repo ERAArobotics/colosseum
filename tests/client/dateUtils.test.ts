@@ -40,12 +40,12 @@ describe('formatDateTime', () => {
 
   it('formats an ISO UTC timestamp in local time', () => {
     const iso = '2025-03-15T12:30:00.000Z';
-    expect(formatDateTime(iso)).toBe(new Date(iso).toLocaleString());
+    expect(formatDateTime(iso)).toBe('15.03.2025 12:30');
   });
 
   it('handles ISO format with + timezone offset', () => {
     const iso = '2025-03-15T12:30:00+05:30';
-    expect(formatDateTime(iso)).toBe(new Date(iso).toLocaleString());
+    expect(formatDateTime(iso)).toBe('15.03.2025 07:00');
   });
 
   it('returns original string for invalid date', () => {
@@ -68,12 +68,12 @@ describe('formatDate', () => {
 
   it('formats an ISO UTC timestamp as a local date', () => {
     const iso = '2025-03-15T12:00:00.000Z';
-    expect(formatDate(iso)).toBe(new Date(iso).toLocaleDateString());
+    expect(formatDate(iso)).toBe('15.03.2025');
   });
 
   it('handles date with + timezone offset', () => {
     const iso = '2025-01-15T14:30:00+00:00';
-    expect(formatDate(iso)).toBe(new Date(iso).toLocaleDateString());
+    expect(formatDate(iso)).toBe('15.01.2025');
   });
 
   it('returns original string for invalid date', () => {
@@ -104,24 +104,12 @@ describe('formatCalledAt', () => {
       30,
     );
     const result = formatCalledAt(today.toISOString());
-    expect(result).toBe(
-      today.toLocaleTimeString(undefined, {
-        hour: '2-digit',
-        minute: '2-digit',
-      }),
-    );
+    expect(result).toBe('14:30');
   });
 
   it('returns date and time when date is not today', () => {
     const iso = '2020-01-15T10:00:00.000Z';
-    expect(formatCalledAt(iso)).toBe(
-      new Date(iso).toLocaleString(undefined, {
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      }),
-    );
+    expect(formatCalledAt(iso)).toBe('15.01. 10:00');
   });
 
   it('handles date with + timezone offset', () => {

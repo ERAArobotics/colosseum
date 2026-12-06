@@ -5,6 +5,7 @@ import {
   seedAdminSession,
   setSessionCookie,
 } from './helpers/session';
+import { chooseOption, listOptions } from './helpers/select';
 
 /* ------------------------------------------------------------------ */
 /*  Constants                                                         */
@@ -364,18 +365,24 @@ test.describe('Bracket Lifecycle E2E', () => {
     // Wait for bracket games to load in the dropdown
     const gameSelect = page
       .locator('.scoresheet-header-fields')
-      .locator('select')
+      .locator('button.ui-select-trigger')
       .first();
     await expect(gameSelect).toBeVisible({ timeout: 10_000 });
 
     // Wait for a real game option to appear (not just the placeholder)
-    const firstGameOption = gameSelect.locator(
-      'option:not([value=""]):not([disabled])',
-    );
-    await expect(firstGameOption.first()).toBeAttached({ timeout: 10_000 });
-    const gameValue = await firstGameOption.first().getAttribute('value');
-    expect(gameValue).toBeTruthy();
-    await gameSelect.selectOption(gameValue!);
+    let gameValue: string | undefined;
+    await expect
+      .poll(
+        async () => {
+          gameValue = (await listOptions(gameSelect)).find(
+            (option) => option.value !== '',
+          )?.value;
+          return gameValue;
+        },
+        { timeout: 10_000 },
+      )
+      .toBeTruthy();
+    await chooseOption(gameSelect, gameValue!);
 
     // Team names should populate
     const winnerSection = page.locator('.winner-select-container');
@@ -422,8 +429,8 @@ test.describe('Bracket Lifecycle E2E', () => {
     });
 
     // Filter to bracket rows now that scoring renders bracket and seeding in separate tables
-    const scoreTypeFilter = page.locator('select.field-input').nth(1);
-    await scoreTypeFilter.selectOption('bracket');
+    const scoreTypeFilter = page.locator('button.field-input').nth(1);
+    await chooseOption(scoreTypeFilter, 'bracket');
 
     // Wait for scores to load
     await expect(page.locator('table')).toBeVisible({ timeout: 10_000 });

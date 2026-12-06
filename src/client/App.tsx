@@ -6,7 +6,7 @@ import {
   Navigate,
 } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
-import { ThemeProvider } from './contexts/ThemeContext';
+import { I18nProvider } from 'react-aria-components';
 import { EventProvider } from './contexts/EventContext';
 
 const Home = lazy(() => import('./pages/Home'));
@@ -22,9 +22,12 @@ const AdminWithProvider = () => (
   </EventProvider>
 );
 
+// English wording with European formats: dd.MM.yyyy, 24-hour clock, Monday first.
+const UI_LOCALE = 'en-CH';
+
 function App() {
   return (
-    <ThemeProvider>
+    <I18nProvider locale={UI_LOCALE}>
       <AuthProvider>
         <Router>
           <Suspense fallback={<div className="app-loading">Loading...</div>}>
@@ -62,7 +65,7 @@ function App() {
           </Suspense>
         </Router>
       </AuthProvider>
-    </ThemeProvider>
+    </I18nProvider>
   );
 }
 

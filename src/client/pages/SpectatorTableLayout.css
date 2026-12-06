@@ -19,7 +19,7 @@
   scrollbar-gutter: stable both-edges;
   isolation: isolate;
   border: 1px solid var(--border-color);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-lg);
   background: var(--card-bg);
   contain: layout inline-size;
 }

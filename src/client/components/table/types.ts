@@ -72,6 +72,13 @@ export interface UnifiedTableProps<TRow> {
   sortButtonClassName?: string;
   /** When false, active sort is not reflected on body cells (headers still show aria-sort). */
   highlightActiveColumn?: boolean;
+  /**
+   * What the table does on a phone. `stack` turns each row into a card with
+   * the column headers as labels; `scroll` keeps the grid and relies on the
+   * wrapper to scroll sideways, which suits wide score matrices. Defaults to
+   * `scroll` when the feature brings its own `tableClassName`, else `stack`.
+   */
+  mobileLayout?: 'stack' | 'scroll';
   /** Appended inside `<tbody>` after mapped rows (e.g. a colspan “…and N more” row). */
   tbodyExtra?: ReactNode;
 }

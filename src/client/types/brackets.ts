@@ -44,6 +44,10 @@ export interface BracketEntryWithRank extends BracketEntry {
   raw_seed_score: number;
   raw_double_seed_score: number;
   total: number;
+  /** Only sent while an admin watches a bracket that is still running. */
+  live_state?: 'winners' | 'redemption' | 'eliminated' | 'champion' | null;
+  live_rank?: number | null;
+  live_rank_ceiling?: number | null;
 }
 
 export interface BracketGame {

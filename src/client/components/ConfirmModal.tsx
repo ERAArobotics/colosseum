@@ -7,6 +7,7 @@ export interface ConfirmModalProps {
   confirmText?: string;
   cancelText?: string;
   confirmStyle?: 'primary' | 'danger' | 'warning';
+  hideCancel?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -17,6 +18,7 @@ export default function ConfirmModal({
   confirmText = 'Confirm',
   cancelText = 'Cancel',
   confirmStyle = 'primary',
+  hideCancel = false,
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
@@ -38,21 +40,17 @@ export default function ConfirmModal({
       style={{ maxWidth: '450px' }}
     >
       <h3>{title}</h3>
-      <p
-        style={{
-          color: 'var(--text-secondary)',
-          marginBottom: '1.5rem',
-          lineHeight: '1.5',
-        }}
-      >
-        {message}
-      </p>
-      <div
-        style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}
-      >
-        <button type="button" className="btn btn-secondary" onClick={onCancel}>
-          {cancelText}
-        </button>
+      <p className="modal-lead">{message}</p>
+      <div className="modal-actions">
+        {!hideCancel && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={onCancel}
+          >
+            {cancelText}
+          </button>
+        )}
         <button type="button" className={getButtonClass()} onClick={onConfirm}>
           {confirmText}
         </button>
@@ -68,6 +66,7 @@ interface UseConfirmOptions {
   confirmText?: string;
   cancelText?: string;
   confirmStyle?: 'primary' | 'danger' | 'warning';
+  hideCancel?: boolean;
 }
 
 export function useConfirm() {
@@ -103,6 +102,7 @@ export function useConfirm() {
         confirmText={options.confirmText}
         cancelText={options.cancelText}
         confirmStyle={options.confirmStyle}
+        hideCancel={options.hideCancel}
         onConfirm={handleConfirm}
         onCancel={handleCancel}
       />

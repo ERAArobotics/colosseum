@@ -3,14 +3,31 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useEvent } from '../contexts/EventContext';
 import Navbar from '../components/Navbar';
-import { getEventStatusClass } from '../utils/eventStatus';
 import {
   type AdminView,
   isAdminView,
   adminEventPath,
   adminEventsPath,
 } from '../utils/routes';
+import {
+  type Icon,
+  BooksIcon,
+  CalendarDotsIcon,
+  ChartBarIcon,
+  ChatsCircleIcon,
+  ClipboardTextIcon,
+  ClockCounterClockwiseIcon,
+  GitForkIcon,
+  ListNumbersIcon,
+  MedalIcon,
+  PlantIcon,
+  RankingIcon,
+  ScalesIcon,
+  ShieldCheckIcon,
+  UsersThreeIcon,
+} from '../components/icons';
 import './Admin.css';
+import Select from '../components/ui/Select';
 
 const EventsTab = lazy(() => import('../components/admin/EventsTab'));
 const TeamsTab = lazy(() => import('../components/admin/TeamsTab'));
@@ -50,22 +67,39 @@ const TAB_LABELS: Record<AdminView, string> = {
   audit: 'Audit',
 };
 
-const TAB_ICONS: Record<AdminView, string> = {
-  events: '📅',
-  teams: '👥',
-  scoresheets: '📝',
-  scoring: '🏆',
-  seeding: '🌱',
-  'double-seeding': '🌿',
-  brackets: '🏅',
-  queue: '🎟️',
-  'judge-chat': '💬',
-  documentation: '📚',
-  awards: '🏅',
-  overall: '📊',
-  admins: '🔐',
-  audit: '📋',
+const TAB_ICONS: Record<AdminView, Icon> = {
+  events: CalendarDotsIcon,
+  teams: UsersThreeIcon,
+  scoresheets: ClipboardTextIcon,
+  scoring: ScalesIcon,
+  seeding: ListNumbersIcon,
+  'double-seeding': PlantIcon,
+  brackets: GitForkIcon,
+  queue: ClockCounterClockwiseIcon,
+  'judge-chat': ChatsCircleIcon,
+  documentation: BooksIcon,
+  awards: MedalIcon,
+  overall: RankingIcon,
+  admins: ShieldCheckIcon,
+  audit: ChartBarIcon,
 };
+
+const TAB_GROUPS: { label: string; views: AdminView[] }[] = [
+  { label: 'Setup', views: ['events', 'teams', 'scoresheets'] },
+  {
+    label: 'Match day',
+    views: [
+      'scoring',
+      'seeding',
+      'double-seeding',
+      'brackets',
+      'queue',
+      'judge-chat',
+    ],
+  },
+  { label: 'Results', views: ['documentation', 'awards', 'overall'] },
+  { label: 'System', views: ['admins', 'audit'] },
+];
 
 function resolveView(searchView: string | null): AdminView {
   if (isAdminView(searchView)) return searchView;
@@ -164,30 +198,52 @@ export default function Admin() {
       <main className="admin-container">
         <div className="admin-layout">
           <aside className="admin-sidebar">
-            <div className="sidebar-menu">
-              {(Object.keys(TAB_LABELS) as AdminView[]).map((view) => (
-                <button
-                  key={view}
-                  className={`sidebar-item ${activeTab === view ? 'active' : ''}`}
-                  onClick={() => navigateTab(view)}
-                >
-                  {TAB_ICONS[view]} {TAB_LABELS[view]}
-                </button>
+            <label className="sidebar-select">
+              <span className="sidebar-group-label">Section</span>
+              <Select
+                value={activeTab}
+                onChange={(e) => navigateTab(e.target.value as AdminView)}
+              >
+                {TAB_GROUPS.map((group) => (
+                  <optgroup key={group.label} label={group.label}>
+                    {group.views.map((view) => (
+                      <option key={view} value={view}>
+                        {TAB_LABELS[view]}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </Select>
+            </label>
+            <nav className="sidebar-menu" aria-label="Admin sections">
+              {TAB_GROUPS.map((group) => (
+                <div className="sidebar-group" key={group.label}>
+                  <span className="sidebar-group-label">{group.label}</span>
+                  {group.views.map((view) => {
+                    const TabIcon = TAB_ICONS[view];
+                    return (
+                      <button
+                        key={view}
+                        className={`sidebar-item ${activeTab === view ? 'active' : ''}`}
+                        onClick={() => navigateTab(view)}
+                      >
+                        <TabIcon
+                          className="sidebar-item-icon"
+                          weight="duotone"
+                          aria-hidden="true"
+                        />
+                        {TAB_LABELS[view]}
+                      </button>
+                    );
+                  })}
+                </div>
               ))}
-            </div>
+            </nav>
           </aside>
 
           <div className="admin-content">
             <div className="admin-content-header">
-              <h2>{TAB_LABELS[activeTab]}</h2>
-              {selectedEvent && (
-                <div className="content-header-event-badge">
-                  <span
-                    className={`event-badge-status ${getEventStatusClass(selectedEvent.status)}`}
-                  />
-                  <span className="event-badge-name">{selectedEvent.name}</span>
-                </div>
-              )}
+              <h2 className="headline with-stop">{TAB_LABELS[activeTab]}</h2>
             </div>
 
             <Suspense

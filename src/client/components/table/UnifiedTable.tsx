@@ -96,8 +96,15 @@ export default function UnifiedTable<TRow>({
   sortButtonClassName = 'unified-table-sort-btn',
   /** When false, active-sort styling is not applied to headers or cells (sort indicators remain). */
   highlightActiveColumn = true,
+  mobileLayout,
   tbodyExtra,
 }: UnifiedTableProps<TRow>) {
+  const stacksOnMobile =
+    (mobileLayout ?? (tableClassName ? 'scroll' : 'stack')) === 'stack';
+  const resolvedTableClassName =
+    [tableClassName, stacksOnMobile ? 'unified-table--stack' : '']
+      .filter(Boolean)
+      .join(' ') || undefined;
   const scrollAffordance = useUnifiedTableScrollAffordance();
   const scrollRegionRef = useRef<HTMLDivElement>(null);
   const hintId = useId();
@@ -254,14 +261,19 @@ export default function UnifiedTable<TRow>({
       highlightActiveColumn,
     );
     return (
-      <td key={col.id} className={cls || undefined} style={col.cellStyle}>
+      <td
+        key={col.id}
+        className={cls || undefined}
+        style={col.cellStyle}
+        data-label={col.header.full || undefined}
+      >
         {col.renderCell(row)}
       </td>
     );
   };
 
   const table = (
-    <table className={tableClassName}>
+    <table className={resolvedTableClassName}>
       {caption ? <caption>{caption}</caption> : null}
       {showHeader ? (
         <thead>

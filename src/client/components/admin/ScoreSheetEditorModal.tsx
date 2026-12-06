@@ -4,6 +4,7 @@ import TemplateEditorModal from './TemplateEditorModal';
 import ScoreSheetWizard from './ScoreSheetWizard';
 import Modal from '../Modal';
 import type { ToastNotifier } from '../Toast';
+import { MagicWandIcon, PencilSimpleIcon } from '../icons';
 
 interface ScoreSheetEditorModalProps {
   scoreSheetId: number | null;
@@ -49,18 +50,13 @@ export default function ScoreSheetEditorModal({
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <button
-            className="btn btn-primary"
+            className="choice-card btn btn-primary"
             onClick={() => setMode('wizard')}
-            style={{
-              padding: '1.5rem',
-              textAlign: 'left',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.5rem',
-            }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-              <span style={{ fontSize: '2rem' }}>🧙‍♂️</span>
+              <span className="choice-icon">
+                <MagicWandIcon weight="duotone" aria-hidden="true" />
+              </span>
               <div>
                 <div style={{ fontWeight: 'bold', fontSize: '1.1rem' }}>
                   Use Score Sheet Generator
@@ -73,18 +69,13 @@ export default function ScoreSheetEditorModal({
           </button>
 
           <button
-            className="btn btn-secondary"
+            className="choice-card btn btn-secondary"
             onClick={() => setMode('manual')}
-            style={{
-              padding: '1.5rem',
-              textAlign: 'left',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.5rem',
-            }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-              <span style={{ fontSize: '2rem' }}>📝</span>
+              <span className="choice-icon">
+                <PencilSimpleIcon weight="duotone" aria-hidden="true" />
+              </span>
               <div>
                 <div style={{ fontWeight: 'bold', fontSize: '1.1rem' }}>
                   Paste JSON Manually

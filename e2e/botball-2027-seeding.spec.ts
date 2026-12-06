@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import fields from '../templates/botball-2027-seeding-scoring-fields.json';
 import { closeE2eDb, e2eDb } from './helpers/db';
+import { chooseOption } from './helpers/select';
 
 const title = '2027 Botball layout test';
 const accessCode = 'e2e-botball-2027-layout';
@@ -62,16 +63,16 @@ test('Cup Stack has its own subsection and controls fit in their cells', async (
 
   const group = groups.first();
   const firstRow = group.locator('.repeatable-group-row').first();
-  const selects = firstRow.locator('select');
-  await selects.nth(0).selectOption('300');
-  await selects.nth(1).selectOption('3');
+  const selects = firstRow.locator('button.ui-select-trigger');
+  await chooseOption(selects.nth(0), '300');
+  await chooseOption(selects.nth(1), '3');
   await expect(firstRow.locator('.calculated-value')).toHaveText('900');
   await expect(group.locator('.repeatable-group-row')).toHaveCount(2);
 
   for (const width of [900, 375]) {
     await page.setViewportSize({ width, height: 900 });
     const overflowing = await group
-      .locator('.repeatable-group-control > :is(select, .calculated-value)')
+      .locator('.repeatable-group-control > :is(.ui-select, .calculated-value)')
       .evaluateAll((controls) =>
         controls
           .filter((control) => {

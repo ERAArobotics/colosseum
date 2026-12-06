@@ -4,17 +4,17 @@
 .judge-chat-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--overlay);
   z-index: 1100;
 }
 
 /* Drawer panel */
 .judge-chat-drawer {
   position: fixed;
-  top: 73px;
+  top: var(--nav-height);
   right: 0;
   width: 400px;
-  height: calc(100vh - 73px);
+  height: calc(100vh - var(--nav-height));
   background-color: var(--card-bg);
   box-shadow: -4px 0 24px rgba(0, 0, 0, 0.15);
   z-index: 1101;
@@ -94,7 +94,7 @@
   cursor: pointer;
   padding: 0.35rem;
   color: var(--secondary-color);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -149,7 +149,7 @@
   right: 2px;
   width: 10px;
   height: 10px;
-  background-color: #ef4444;
+  background-color: var(--danger-solid);
   border-radius: 50%;
   border: 2px solid var(--card-bg);
 }
@@ -167,7 +167,7 @@
   height: calc(100vh - 220px);
   min-height: 400px;
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   background-color: var(--card-bg);
 }
@@ -216,13 +216,13 @@
   cursor: pointer;
   padding: 0.4rem;
   color: var(--danger-color);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
 }
 
 .judge-chat-delete-btn:hover {
-  background-color: rgba(239, 68, 68, 0.1);
+  background-color: color-mix(in srgb, var(--danger-solid) 10%, transparent);
 }
 
 .judge-chat-delete-btn svg {
@@ -251,7 +251,7 @@
 }
 
 .judge-chat-conversation-item.active {
-  background-color: rgba(99, 102, 241, 0.08);
+  background-color: color-mix(in srgb, var(--edition) 8%, transparent);
   border-left: 3px solid var(--primary-color);
 }
 
@@ -294,7 +294,7 @@
   transform: translateY(-50%);
   width: 8px;
   height: 8px;
-  background-color: #ef4444;
+  background-color: var(--danger-solid);
   border-radius: 50%;
 }
 
@@ -334,7 +334,7 @@
   font-size: 0.8rem;
   background: none;
   border: 1px solid var(--border-color);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   color: var(--primary-color);
 }
@@ -431,13 +431,13 @@
   color: var(--secondary-color);
   background-color: var(--card-bg);
   padding: 0.25rem 0.75rem;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--border-color);
 }
 
 .chat-message {
   padding: 0.5rem 0.75rem;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   max-width: 85%;
   background-color: var(--bg-color);
   margin-bottom: 0.25rem;
@@ -445,7 +445,7 @@
 
 .chat-message.own {
   margin-left: auto;
-  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  background: var(--accent);
   color: white;
 }
 
@@ -455,13 +455,8 @@
 }
 
 .chat-message.admin:not(.own) {
-  background-color: #fef3c7;
-  border: 1px solid #fbbf24;
-}
-
-[data-theme='dark'] .chat-message.admin:not(.own) {
-  background-color: #422006;
-  border-color: #92400e;
+  background-color: var(--warning-bg);
+  border: 1px solid var(--warning-solid);
 }
 
 .chat-message-header {
@@ -483,10 +478,10 @@
 
 .admin-badge {
   font-size: 0.6rem;
-  background: #fbbf24;
-  color: #78350f;
+  background: var(--warning-solid);
+  color: var(--warning-bg);
   padding: 0.1rem 0.35rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   text-transform: uppercase;
   font-weight: 700;
 }
@@ -519,7 +514,7 @@
 .chat-input-form input {
   flex: 1;
   padding: 0.75rem 1rem;
-  border: 2px solid var(--border-color);
+  border: 1px solid var(--border-color);
   border-radius: 24px;
   font-size: 0.9rem;
   background-color: var(--bg-color);
@@ -537,7 +532,7 @@
   height: 44px;
   border-radius: 50%;
   border: none;
-  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  background: var(--accent);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -594,8 +589,8 @@
 
 .chat-name-prompt input {
   padding: 0.75rem 1rem;
-  border: 2px solid var(--border-color);
-  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
   font-size: 1rem;
   background-color: var(--bg-color);
   color: var(--text-color);
@@ -631,8 +626,8 @@
 
 .chat-settings-field input {
   padding: 0.75rem 1rem;
-  border: 2px solid var(--border-color);
-  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
   font-size: 1rem;
   background-color: var(--bg-color);
   color: var(--text-color);

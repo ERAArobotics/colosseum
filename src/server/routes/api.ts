@@ -14,6 +14,7 @@ import {
   updateSeedingQueueItem,
   updateDoubleSeedingQueueItem,
 } from '../services/scoreAccept';
+import { withTimingActor, type TimingActor } from '../services/timingCapture';
 import {
   checkTeamInitials,
   expectedTwoSidedInitials,
@@ -21,6 +22,10 @@ import {
   type ExpectedTeamInitials,
 } from '../services/teamInitials';
 import { requiresTeamInitials } from '../../shared/teamInitials';
+
+// Judges have no user account: their writes are told apart by source only.
+const JUDGE_ACTOR: TimingActor = { userId: null, source: 'judge' };
+const AUTO_ACCEPT_ACTOR: TimingActor = { userId: null, source: 'auto_accept' };
 
 const router = express.Router();
 
@@ -279,7 +284,7 @@ router.post(
     }
 
     // The submission and its initials land together or not at all.
-    const submissionId = await db.transaction(async (tx) => {
+    const submissionId = await withTimingActor(db, JUDGE_ACTOR, async (tx) => {
       const inserted = await tx.run(
         `INSERT INTO score_submissions 
      (user_id, template_id, participant_name, match_id, score_data, event_id, score_type, game_queue_id, bracket_game_id, double_seeding_match_id, result_type, disqualified_team_id, result_note)
@@ -393,6 +398,7 @@ router.post(
           force: false,
           reviewedBy: null,
           ipAddress: req.ip ?? null,
+          timingActor: AUTO_ACCEPT_ACTOR,
         });
 
         if (acceptResult.ok) {

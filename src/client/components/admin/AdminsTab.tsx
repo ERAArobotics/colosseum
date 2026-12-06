@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../../utils/api';
 import './AdminsTab.css';
+import { ArrowsClockwiseIcon } from '../icons';
+import { formatDateTime } from '../../utils/dateUtils';
 
 interface AdminUser {
   id: number;
@@ -44,14 +46,7 @@ export default function AdminsTab() {
 
   const formatDate = (dateString: string) => {
     if (!dateString) return 'Unknown';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    return formatDateTime(dateString);
   };
 
   const formatRelativeTime = (dateString: string | null) => {
@@ -90,7 +85,7 @@ export default function AdminsTab() {
   if (loading) {
     return (
       <div className="admins-tab">
-        <h2>👥 Admin Users</h2>
+        <h2>Admin Users</h2>
         <p>Loading...</p>
       </div>
     );
@@ -99,7 +94,7 @@ export default function AdminsTab() {
   if (error) {
     return (
       <div className="admins-tab">
-        <h2>👥 Admin Users</h2>
+        <h2>Admin Users</h2>
         <div className="error-message">{error}</div>
         <button className="btn btn-primary" onClick={loadAdmins}>
           Retry
@@ -116,7 +111,7 @@ export default function AdminsTab() {
   return (
     <div className="admins-tab">
       <div className="admins-header">
-        <h2>👥 Admin Users</h2>
+        <h2>Admin Users</h2>
         <div className="admins-summary">
           {activeCount > 0 && (
             <span className="active-count">
@@ -180,7 +175,8 @@ export default function AdminsTab() {
       <div className="admins-footer">
         <small>Status updates every 30 seconds</small>
         <button className="btn btn-secondary" onClick={loadAdmins}>
-          🔄 Refresh
+          <ArrowsClockwiseIcon weight="bold" aria-hidden="true" />
+          Refresh
         </button>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { BracketDetail, BracketGame } from '../../types/brackets';
 import { GAME_STATUS_LABELS } from '../../types/brackets';
 import { getBracketWinner, getGameStatusClass } from './bracketUtils';
 import './BracketDisplay.css';
+import { TrophyIcon } from '../icons';
 
 function renderTeamDisplay(
   teamId: number | null,
@@ -127,7 +128,7 @@ export default function BracketManagementView({
       {winner && (
         <div className="bracket-winner-banner bracket-winner-management">
           <span className="bracket-winner-trophy" aria-hidden>
-            🏆
+            <TrophyIcon weight="duotone" />
           </span>
           <div className="bracket-winner-content">
             <span className="bracket-winner-label">Bracket Champion</span>
