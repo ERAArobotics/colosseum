@@ -53,6 +53,10 @@ export function getRepeatableGroupLiveDerivedColumns(
     return [{ key: 'subtotal', label: 'Value' }];
   }
 
+  if (field?.derived?.type === 'botballCupStacks') {
+    return [{ key: 'subtotal', label: 'Subtotal' }];
+  }
+
   return [];
 }
 
@@ -268,7 +272,7 @@ export function DerivedValueCell({
   columnKey: string;
 }) {
   return (
-    <div className="calculated-value" style={{ width: 'auto' }}>
+    <div className="calculated-value">
       <RepeatableGroupDerivedValue value={value} columnKey={columnKey} />
     </div>
   );
