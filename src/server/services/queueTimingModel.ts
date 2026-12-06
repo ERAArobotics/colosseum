@@ -176,10 +176,10 @@ export function analyzeTimingEvents(
       continue;
     }
     if (event.kind === 'queue_table' || event.kind === 'queue_recalled') {
-      if (event.table_number != null) {
-        state.table = event.table_number;
-        if (state.interval) state.interval.table = event.table_number;
-      }
+      // Both carry the row's new table_number, so null means the table
+      // assignment was removed, not "unknown".
+      state.table = event.table_number;
+      if (state.interval) state.interval.table = event.table_number;
       continue;
     }
     if (event.kind !== 'queue_added' && event.kind !== 'queue_status') continue;

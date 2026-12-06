@@ -314,10 +314,18 @@ test.describe('Scoresheet Field Rendering', () => {
       { value: 'pro', label: 'Professional' },
     ]);
 
-    // Interaction: select and change
+    // The placeholder must not satisfy `required`: the form stays blocked.
+    const valueMissing = () =>
+      divisionField
+        .locator('select')
+        .evaluate((el) => (el as HTMLSelectElement).validity.valueMissing);
     await expect(divisionSelect).toHaveAttribute('data-value', '');
+    expect(await valueMissing()).toBe(true);
+
+    // Interaction: select and change
     await chooseOption(divisionSelect, 'senior');
     await expect(divisionSelect).toHaveAttribute('data-value', 'senior');
+    expect(await valueMissing()).toBe(false);
     await chooseOption(divisionSelect, 'pro');
     await expect(divisionSelect).toHaveAttribute('data-value', 'pro');
   });

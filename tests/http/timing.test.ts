@@ -394,6 +394,38 @@ describe('Timing capture and estimates', () => {
       ]);
     });
 
+    it('attributes a deletion to the deleting admin, not the reviewer', async () => {
+      const event = await seedEvent(db);
+      const template = await seedScoresheetTemplate(db);
+      const submission = await seedScoreSubmission(db, {
+        template_id: template.id,
+        score_data: '{}',
+        event_id: event.id,
+        score_type: 'seeding',
+      });
+      const reviewerId = (
+        await seedUser(db, {
+          is_admin: true,
+          email: 'reviewer@example.com',
+          google_id: 'google-reviewer',
+        })
+      ).id;
+      await db.run(
+        `UPDATE score_submissions SET status = 'accepted', reviewed_by = ? WHERE id = ?`,
+        [reviewerId, submission.id],
+      );
+
+      const res = await http.delete(`${baseUrl}/scores/${submission.id}`);
+      expect(res.status).toBe(200);
+
+      const rows = await timingRows(db, 'score_');
+      expect(rows.map((row) => [row.kind, row.actor_user_id])).toEqual([
+        ['score_submitted', null],
+        ['score_accepted', reviewerId],
+        ['score_deleted', adminId],
+      ]);
+    });
+
     it('records bracket game start, completion and reopening', async () => {
       const event = await seedEvent(db);
       const bracket = await seedBracket(db, { event_id: event.id });

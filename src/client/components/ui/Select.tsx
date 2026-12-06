@@ -141,7 +141,12 @@ export default function Select({
   const groups = parseOptions(children);
   const items = groups.flatMap((group) => group.items);
   const current = value == null ? '' : String(value);
-  const selected = items.find((item) => item.value === current);
+  // An empty value is "nothing chosen", like a native select's placeholder
+  // option: selecting the '' item would satisfy `required` while the field
+  // still holds ''. Show that option's label as the placeholder instead.
+  const emptyItem = items.find((item) => item.value === '');
+  const selected =
+    current === '' ? undefined : items.find((item) => item.value === current);
 
   const renderItem = (item: SelectItem) => (
     <ListBoxItem
@@ -173,7 +178,7 @@ export default function Select({
       isDisabled={disabled}
       isRequired={required}
       name={name}
-      placeholder={placeholder}
+      placeholder={emptyItem?.label || placeholder}
       aria-label={ariaLabel ?? title}
       aria-labelledby={ariaLabelledBy}
     >

@@ -55,6 +55,27 @@ describe('deriveLiveStandings', () => {
     expect(standings.get(1)?.rankCeiling).toBe(6);
   });
 
+  it('guarantees no better place than an open earlier round allows', () => {
+    // Redemption R2 game 9 finished before R1 game 8: two teams are out, but
+    // the loser of game 8 still drops out in R1 and shares 7th place.
+    const standings = deriveLiveStandings(TEAMS, [
+      game('winners', 1, 5),
+      game('winners', 1, 6),
+      game('winners', 1, 7),
+      game('winners', 1, 8),
+      game('winners', 2, 3),
+      game('winners', 2, 4),
+      game('losers', 1, 6),
+      game('losers', 1, null, 'ready'),
+      game('losers', 2, 5),
+      game('losers', 2, null, 'pending'),
+    ]);
+    expect(standings.get(7)?.rankCeiling).toBe(7);
+    expect(standings.get(8)?.rankCeiling).toBe(7);
+    expect(standings.get(1)?.rankCeiling).toBe(7);
+    expect(standings.get(6)?.rank).toBeNull();
+  });
+
   it('withholds the place while the elimination round is still open', () => {
     const standings = deriveLiveStandings(TEAMS, [
       game('winners', 1, 7),

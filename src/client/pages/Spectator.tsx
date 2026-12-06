@@ -114,6 +114,8 @@ type LiveStandingEntry = Pick<
   | 'live_rank_ceiling'
 >;
 
+const LIVE_STANDINGS_POLL_MS = 30_000;
+
 const UNRELEASED_SCORES = {
   initial_slot: null,
   is_bye: false,
@@ -324,39 +326,52 @@ export default function Spectator() {
     },
   );
 
-  const { data: bracketRankingsData, loading: bracketRankingsLoading } =
-    useScopedLoad<string, BracketRankings | null>(
-      // The release state picks the endpoint, so it is part of the scope: the
-      // event list can arrive after the bracket is already selected.
-      selectedBracketId === null || !selectedEvent
-        ? null
-        : `${selectedBracketId}:${finalScoresAvailable}`,
-      (scope, signal) => {
-        const bracketId = scope.split(':')[0];
-        return finalScoresAvailable
-          ? apiFetch<BracketRankings>(
-              `/brackets/${bracketId}/rankings/public`,
-              {
-                signal,
-              },
-            )
-          : apiFetch<{ entries: LiveStandingEntry[] }>(
-              `/brackets/${bracketId}/standings/public`,
-              { signal },
-            ).then(({ entries }) => ({
-              weight: 1,
-              entries: entries.map((entry) => ({
-                ...UNRELEASED_SCORES,
-                ...entry,
-              })),
-            }));
-      },
-      {
-        initial: null,
-        enabled: activeTab === 'bracketRankings',
-        onError: logError('bracket rankings'),
-      },
-    );
+  const {
+    data: bracketRankingsData,
+    loading: bracketRankingsLoading,
+    reload: reloadBracketRankings,
+  } = useScopedLoad<string, BracketRankings | null>(
+    // The release state picks the endpoint, so it is part of the scope: the
+    // event list can arrive after the bracket is already selected.
+    selectedBracketId === null || !selectedEvent
+      ? null
+      : `${selectedBracketId}:${finalScoresAvailable}`,
+    (scope, signal) => {
+      const bracketId = scope.split(':')[0];
+      return finalScoresAvailable
+        ? apiFetch<BracketRankings>(`/brackets/${bracketId}/rankings/public`, {
+            signal,
+          })
+        : apiFetch<{ entries: LiveStandingEntry[] }>(
+            `/brackets/${bracketId}/standings/public`,
+            { signal },
+          ).then(({ entries }) => ({
+            weight: 1,
+            entries: entries.map((entry) => ({
+              ...UNRELEASED_SCORES,
+              ...entry,
+            })),
+          }));
+    },
+    {
+      initial: null,
+      enabled: activeTab === 'bracketRankings',
+      onError: logError('bracket rankings'),
+    },
+  );
+
+  // Live standings change as games finish: poll while they are on screen.
+  const pollLiveStandings =
+    activeTab === 'bracketRankings' &&
+    !finalScoresAvailable &&
+    selectedBracketId !== null;
+  useEffect(() => {
+    if (!pollLiveStandings) return;
+    const interval = window.setInterval(() => {
+      if (!document.hidden) void reloadBracketRankings();
+    }, LIVE_STANDINGS_POLL_MS);
+    return () => window.clearInterval(interval);
+  }, [pollLiveStandings, reloadBracketRankings]);
 
   const { data: overallRows, loading: overallLoading } = useScopedLoad(
     selectedEventId,
@@ -493,7 +508,7 @@ export default function Spectator() {
                 >
                   Bracket
                 </button>
-                {!finalScoresAvailable && (
+                {!finalScoresAvailable && brackets.length > 0 && (
                   <button
                     className={`spectator-tab-btn ${activeTab === 'bracketRankings' ? 'active' : ''}`}
                     onClick={() => navigateToTab('bracketRankings')}
@@ -744,7 +759,8 @@ export default function Spectator() {
                         bracketId={selectedBracketId ?? 0}
                         rankings={bracketRankingsData?.entries ?? null}
                         weight={bracketRankingsData?.weight ?? 1}
-                        loading={bracketRankingsLoading}
+                        // A background refresh keeps the current table.
+                        loading={bracketRankingsLoading && !bracketRankingsData}
                         variant="spectator"
                         placesOnly={!finalScoresAvailable}
                       />

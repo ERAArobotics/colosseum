@@ -162,7 +162,13 @@ export const timingSchema: SchemaModule = {
         END IF;
 
         SELECT id INTO v_event_id FROM events WHERE id = sub.event_id;
-        v_actor := COALESCE(sub.reviewed_by, ${ACTOR_SQL});
+        -- reviewed_by names whoever accepted or rejected the row; on a
+        -- delete or revert it is stale, and the request actor did it.
+        v_actor := CASE
+          WHEN TG_OP <> 'DELETE' AND sub.status IN ('accepted', 'rejected')
+            THEN COALESCE(sub.reviewed_by, ${ACTOR_SQL})
+          ELSE ${ACTOR_SQL}
+        END;
         v_queue_type := sub.score_type;
         v_bracket_game_id := sub.bracket_game_id;
         v_ds_match_id := sub.double_seeding_match_id;

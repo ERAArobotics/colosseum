@@ -20,7 +20,7 @@ import {
   type QueuedQueueItem,
   type TimingEventRow,
 } from './queueTimingModel';
-import { getQueueVersionState } from './queueVersion';
+import { ensureQueueFresh } from './queueSync';
 
 const QUEUE_EVENT_KINDS = [
   'queue_added',
@@ -32,7 +32,6 @@ const QUEUE_EVENT_KINDS = [
 ];
 /** Enough for several hundred matches; older history adds nothing here. */
 const ESTIMATE_EVENT_LIMIT = 5000;
-const STATS_EVENT_LIMIT = 50000;
 const ESTIMATE_CACHE_TTL_MS = 10_000;
 
 interface TimingEventRecord extends TimingEventRow {
@@ -43,11 +42,22 @@ async function loadTimingEvents(
   db: Database,
   eventId: number,
   kinds: readonly string[] | null,
-  limit: number,
+  limit: number | null,
 ): Promise<TimingEventRecord[]> {
   const kindFilter = kinds
     ? `AND kind IN (${kinds.map(() => '?').join(',')})`
     : '';
+  if (limit == null) {
+    return db.all<TimingEventRecord>(
+      `SELECT id, kind, queue_type, bracket_game_id, seeding_team_id,
+              seeding_round, double_seeding_match_id, score_submission_id,
+              to_status, table_number, occurred_at
+       FROM timing_events
+       WHERE event_id = ? ${kindFilter}
+       ORDER BY occurred_at ASC, id ASC`,
+      [eventId, ...(kinds ?? [])],
+    );
+  }
   return db.all<TimingEventRecord>(
     `SELECT * FROM (
        SELECT id, kind, queue_type, bracket_game_id, seeding_team_id,
@@ -179,6 +189,15 @@ function queuePlanInput(
   return { queued, active };
 }
 
+/** The newest queue events the forecast model is fitted on. */
+function estimateWindow(
+  events: readonly TimingEventRecord[],
+): TimingEventRecord[] {
+  return events
+    .filter((event) => QUEUE_EVENT_KINDS.includes(event.kind))
+    .slice(-ESTIMATE_EVENT_LIMIT);
+}
+
 export async function getQueueEstimates(
   db: Database,
   eventId: number,
@@ -236,13 +255,14 @@ const estimateCache = new WeakMap<Database, Map<number, CachedEstimates>>();
  * `getQueueEstimates` behind a short cache for the polled public endpoint.
  * An entry is reused only while the queue version is unchanged, so an admin
  * action shows up on the next request; the TTL bounds how far the
- * "now"-relative estimates may lag.
+ * "now"-relative estimates may lag. A queue flagged dirty is repaired first,
+ * as on the regular queue endpoint, so ETAs never come from stale rows.
  */
 export async function getCachedQueueEstimates(
   db: Database,
   eventId: number,
 ): Promise<QueueEstimatesResponse> {
-  const { version } = await getQueueVersionState(db, eventId);
+  const version = await ensureQueueFresh(db, eventId);
   let cache = estimateCache.get(db);
   if (!cache) {
     cache = new Map();
@@ -303,22 +323,18 @@ export async function getQueueTimingStats(
   eventId: number,
   now: Date = new Date(),
 ): Promise<QueueTimingStatsResponse> {
-  const [events, rows, totals] = await Promise.all([
-    loadTimingEvents(db, eventId, null, STATS_EVENT_LIMIT),
+  // Event totals cover the whole event; only the forecast model is limited
+  // to the same recent window the public estimates use.
+  const [events, rows] = await Promise.all([
+    loadTimingEvents(db, eventId, null, null),
     loadOpenQueue(db, eventId),
-    db.get<{ count: string; first_at: Date | null; last_at: Date | null }>(
-      `SELECT COUNT(*) AS count, MIN(occurred_at) AS first_at,
-              MAX(occurred_at) AS last_at
-       FROM timing_events WHERE event_id = ?`,
-      [eventId],
-    ),
   ]);
   const nowMs = now.getTime();
-  const analysis = analyzeTimingEvents(events);
-  const { cycles } = analysis;
-  const input = queuePlanInput(rows, analysis, nowMs);
+  const { cycles } = analyzeTimingEvents(events);
+  const modelAnalysis = analyzeTimingEvents(estimateWindow(events));
+  const input = queuePlanInput(rows, modelAnalysis, nowMs);
   const { model } = planEstimates({
-    analysis,
+    analysis: modelAnalysis,
     queued: input.queued,
     active: input.active,
     now: nowMs,
@@ -362,9 +378,9 @@ export async function getQueueTimingStats(
     event_id: eventId,
     generated_at: now.toISOString(),
     events: {
-      count: Number(totals?.count ?? 0),
-      first_at: totals?.first_at?.toISOString() ?? null,
-      last_at: totals?.last_at?.toISOString() ?? null,
+      count: events.length,
+      first_at: events[0]?.occurred_at.toISOString() ?? null,
+      last_at: events[events.length - 1]?.occurred_at.toISOString() ?? null,
     },
     completed_cycles: cycles.length,
     completed_last_hour: cycles.filter(

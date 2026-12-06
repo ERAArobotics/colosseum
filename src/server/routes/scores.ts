@@ -2,6 +2,10 @@ import express from 'express';
 import { requireAuth, requireAdmin, AuthRequest } from '../middleware/auth';
 import { getDatabase } from '../database/connection';
 import { auditRequest } from './audit';
+import {
+  timingActorFromRequest,
+  withTimingActor,
+} from '../services/timingCapture';
 import { recalculateDoubleSeedingRankings } from '../services/doubleSeedingRankings';
 import {
   acceptEventScore,
@@ -1297,7 +1301,11 @@ router.delete(
       [id],
     );
 
-    await db.run('DELETE FROM score_submissions WHERE id = ?', [id]);
+    // Attribute the timing log's `score_deleted` row to this admin, not to
+    // whoever reviewed the submission earlier.
+    await withTimingActor(db, timingActorFromRequest(req), (tx) =>
+      tx.run('DELETE FROM score_submissions WHERE id = ?', [id]),
+    );
 
     if (oldScore?.event_id) {
       await auditRequest(db, req, {

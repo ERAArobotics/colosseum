@@ -66,6 +66,22 @@ export function deriveLiveStandings(
   const teamCount = teamIds.length;
   const eliminatedCount = eliminationRound.size + finalists.size;
   const aliveCount = teamCount - eliminatedCount;
+
+  // A team still playing can at worst go out in the first open losers round,
+  // sharing the place of everyone that round and the ones before it
+  // eliminate. Every losers game except a bye eliminates its loser. Counting
+  // the teams already out would overpromise when games on several tables
+  // finish out of order (a later round decided while an earlier one is open).
+  let rankCeiling = aliveCount;
+  if (Number.isFinite(firstOpenRound)) {
+    const outThroughFirstOpen = games.filter(
+      (game) =>
+        game.bracket_side === 'losers' &&
+        game.status !== 'bye' &&
+        (game.round_number ?? 0) <= firstOpenRound,
+    ).length;
+    rankCeiling = Math.max(aliveCount, teamCount + 1 - outThroughFirstOpen);
+  }
   const standings = new Map<number, LiveStanding>();
 
   for (const teamId of teamIds) {
@@ -93,7 +109,7 @@ export function deriveLiveStandings(
         state:
           (losses.get(teamId)?.length ?? 0) === 0 ? 'winners' : 'redemption',
         rank: null,
-        rankCeiling: aliveCount,
+        rankCeiling,
       });
     }
   }
