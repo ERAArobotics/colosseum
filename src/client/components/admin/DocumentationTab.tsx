@@ -22,6 +22,7 @@ import {
   isDocumentationSortField,
 } from '../documentation/DocumentationScoresDisplay';
 import './DocumentationTab.css';
+import Select from '../ui/Select';
 
 interface DocCategory {
   id: number;
@@ -859,7 +860,7 @@ export default function DocumentationTab() {
             {!editingCategory && categoryModalMode === 'link' && (
               <div className="form-group">
                 <label htmlFor="cat-global">Category *</label>
-                <select
+                <Select
                   id="cat-global"
                   className="field-input"
                   value={selectedGlobalCategoryId ?? ''}
@@ -888,7 +889,7 @@ export default function DocumentationTab() {
                         {gc.name} (max {gc.max_score}, ×{gc.weight})
                       </option>
                     ))}
-                </select>
+                </Select>
               </div>
             )}
             <div className="form-group">
@@ -982,14 +983,7 @@ export default function DocumentationTab() {
                 })()}
               </div>
             )}
-            <div
-              style={{
-                display: 'flex',
-                gap: '0.5rem',
-                justifyContent: 'flex-end',
-                marginTop: '1.5rem',
-              }}
-            >
+            <div className="modal-actions">
               <button
                 type="button"
                 className="btn btn-secondary"
@@ -1016,7 +1010,7 @@ export default function DocumentationTab() {
           <h3>Bulk Import Documentation Scores</h3>
           <div className="form-group">
             <label htmlFor="bulk-doc-category">Category</label>
-            <select
+            <Select
               id="bulk-doc-category"
               className="field-input"
               value={bulkImportCategoryId}
@@ -1031,7 +1025,7 @@ export default function DocumentationTab() {
                   {category.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <p style={{ color: 'var(--secondary-color)', marginBottom: '1rem' }}>
             {selectedBulkCategory
@@ -1144,14 +1138,7 @@ export default function DocumentationTab() {
               )}
             </div>
           )}
-          <div
-            style={{
-              display: 'flex',
-              gap: '0.5rem',
-              justifyContent: 'flex-end',
-              marginTop: '1.5rem',
-            }}
-          >
+          <div className="modal-actions">
             <button
               type="button"
               className="btn btn-secondary"

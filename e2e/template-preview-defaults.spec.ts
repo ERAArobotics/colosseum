@@ -110,7 +110,9 @@ test('template preview renders schema defaults', async ({ page }) => {
     'placeholder',
     '0',
   );
-  await expect(field('Division').locator('select')).toHaveValue('senior');
+  await expect(
+    field('Division').locator('button.ui-select-trigger'),
+  ).toHaveAttribute('data-value', 'senior');
   await expect(
     field('Rating').locator('.score-option-button', { hasText: 'Good' }),
   ).toHaveClass(/selected/);

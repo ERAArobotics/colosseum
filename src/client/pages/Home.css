@@ -1,45 +1,68 @@
+.home {
+  flex: 1;
+}
+
 .hero {
-  text-align: center;
-  padding: 3rem 2rem 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-arc {
+  position: absolute;
+  right: -140px;
+  bottom: -150px;
+  width: 620px;
+  color: var(--edition);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.hero-inner {
+  position: relative;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 4rem 1.5rem 7.5rem;
 }
 
 .hero h2 {
-  font-size: 2.5rem;
-  margin-bottom: 1rem;
+  max-width: 820px;
+  margin-top: 0.875rem;
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
 }
 
 .hero p {
-  font-size: 1.25rem;
-  color: var(--secondary-color);
-  margin-bottom: 2rem;
+  max-width: 640px;
+  margin-top: 1rem;
+  font-size: 1.125rem;
+  color: var(--ink-300);
 }
 
+/* The cards overlap the hero so the page reads as one composition. */
 .role-selection {
+  position: relative;
   display: grid;
   /* min() keeps the grid's minimum width from forcing three 280px columns
      (and horizontal overflow) on tablet-width viewports. */
   grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-  gap: 2rem;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 2rem;
+  gap: 1.25rem;
+  max-width: 1140px;
+  margin: -4.5rem auto 0;
+  padding: 0 1.5rem 4rem;
 }
 
 .role-card {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  align-items: flex-start;
   width: 100%;
   font: inherit;
   color: inherit;
   text-decoration: none;
-  background-color: var(--card-bg);
-  border: 2px solid var(--border-color);
-  border-radius: 1rem;
-  padding: 2rem;
-  text-align: center;
-  transition: all 0.3s;
-  box-shadow: var(--shadow);
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  transition: border-color var(--duration-fast) var(--ease-standard);
 }
 
 .role-card-clickable {
@@ -47,152 +70,115 @@
 }
 
 .role-card:hover {
-  border-color: var(--primary-color);
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-4px);
-}
-
-.role-card:focus-visible {
-  outline: 2px solid var(--primary-color);
-  outline-offset: 2px;
+  border-color: var(--edition);
 }
 
 .role-icon {
-  margin-bottom: 1rem;
-  height: 100px;
+  height: 64px;
+  margin-bottom: 1.5rem;
   display: flex;
   align-items: center;
-  justify-content: center;
 }
 
 .role-icon img {
-  max-height: 100px;
-  max-width: 150px;
+  max-height: 64px;
+  max-width: 110px;
   object-fit: contain;
+  border-radius: var(--radius-sm);
 }
 
-.role-icon-text span {
-  font-size: 4rem;
-  line-height: 1;
+.role-icon-glyph {
+  width: 64px;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  background-color: var(--accent-tint);
+  color: var(--accent-text);
+  font-size: 2rem;
+}
+
+.role-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--accent-text);
 }
 
 .role-card h3 {
+  margin: 0.375rem 0 0.625rem;
   font-size: 1.5rem;
-  margin-bottom: 1rem;
-  color: var(--text-color);
 }
 
 .role-card > p {
-  color: var(--secondary-color);
-  margin-bottom: 1.5rem;
-  line-height: 1.6;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
 }
 
 .role-features {
   list-style: none;
-  padding: 0;
-  margin: 0 0 1.5rem;
-  text-align: left;
+  width: 100%;
+  margin: 1.25rem 0 1.5rem;
+  border-top: 1px solid var(--border-subtle);
 }
 
 .role-features li {
-  padding: 0.5rem 0;
-  color: var(--text-color);
-  font-size: 0.95rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.9375rem;
+  color: var(--text-body);
 }
 
-/* Mobile Responsive */
+.role-cta {
+  margin-top: auto;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 4px;
+}
+
+.role-card:hover .role-cta {
+  text-decoration-color: currentColor;
+}
+
 @media (max-width: 768px) {
-  .hero {
-    padding: 2rem 1rem 1.5rem;
+  .hero-inner {
+    padding: 2.5rem 1rem 6rem;
   }
 
-  .hero h2 {
-    font-size: 1.75rem;
+  /* The cards cover the arc at this width, so it only shows as a stray edge. */
+  .hero-arc {
+    display: none;
   }
 
   .hero p {
     font-size: 1rem;
-    margin-bottom: 1.5rem;
   }
 
   .role-selection {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
-    padding: 1rem;
-  }
-
-  .role-card {
-    padding: 1.5rem;
-  }
-
-  .role-icon {
-    height: 80px;
-  }
-
-  .role-icon img {
-    max-height: 80px;
-    max-width: 120px;
-  }
-
-  .role-card h3 {
-    font-size: 1.25rem;
-  }
-
-  .role-features li {
-    font-size: 0.9rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .hero {
-    padding: 1.5rem 0.75rem 1rem;
-  }
-
-  .hero h2 {
-    font-size: 1.5rem;
-  }
-
-  .hero p {
-    font-size: 0.9rem;
-  }
-
-  .role-selection {
-    padding: 0.5rem;
     gap: 1rem;
+    padding: 0 1rem 2.5rem;
   }
 
   .role-card {
-    padding: 1rem;
-    border-radius: 0.75rem;
+    padding: 1.25rem;
   }
 
   .role-icon {
-    height: 60px;
-    margin-bottom: 0.75rem;
-  }
-
-  .role-icon img {
-    max-height: 60px;
-    max-width: 100px;
-  }
-
-  .role-card h3 {
-    font-size: 1.1rem;
-    margin-bottom: 0.75rem;
-  }
-
-  .role-card > p {
-    font-size: 0.85rem;
+    height: 48px;
     margin-bottom: 1rem;
   }
 
-  .role-features {
-    margin: 0 0 1rem;
+  .role-icon img {
+    max-height: 48px;
   }
 
-  .role-features li {
-    font-size: 0.85rem;
-    padding: 0.35rem 0;
+  .role-icon-glyph {
+    width: 48px;
+    font-size: 1.5rem;
   }
 }

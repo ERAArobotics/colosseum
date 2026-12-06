@@ -228,8 +228,6 @@ export default function DoubleSeedingTab() {
 
   return (
     <div className="seeding-tab">
-      <h2>Double Seeding</h2>
-
       {/* Match generation controls */}
       <div className="card" style={{ marginBottom: '1rem' }}>
         <h3 style={{ marginTop: 0 }}>Match Generation</h3>

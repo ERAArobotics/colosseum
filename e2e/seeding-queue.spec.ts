@@ -5,6 +5,7 @@ import {
   seedAdminSession,
   setSessionCookie,
 } from './helpers/session';
+import { chooseOption } from './helpers/select';
 
 /* ------------------------------------------------------------------ */
 /*  Constants                                                         */
@@ -153,8 +154,8 @@ async function submitSeedingScore(
   const queueSelect = page
     .locator('.score-field')
     .filter({ hasText: 'Select from Queue' })
-    .locator('select');
-  await queueSelect.selectOption({ label: queueLabel });
+    .locator('button.ui-select-trigger');
+  await chooseOption(queueSelect, { label: queueLabel });
 
   const autoInput = page
     .locator('.score-field')
@@ -328,8 +329,8 @@ test.describe('Seeding Queue E2E', () => {
     });
 
     // Filter to seeding rows now that scoring renders separate table shapes by type
-    const scoreTypeFilter = page.locator('select.field-input').nth(1);
-    await scoreTypeFilter.selectOption('seeding');
+    const scoreTypeFilter = page.locator('button.field-input').nth(1);
+    await chooseOption(scoreTypeFilter, 'seeding');
 
     // Wait for scores to load
     await expect(page.locator('table tbody tr').first()).toBeVisible({
@@ -486,8 +487,8 @@ test.describe('Seeding Queue E2E', () => {
     });
 
     // Filter to pending
-    const statusFilter = adminPage.locator('select.field-input').first();
-    await statusFilter.selectOption('pending');
+    const statusFilter = adminPage.locator('button.field-input').first();
+    await chooseOption(statusFilter, 'pending');
 
     await expect(adminPage.locator('table tbody tr').first()).toBeVisible({
       timeout: 10_000,

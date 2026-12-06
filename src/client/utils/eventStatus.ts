@@ -3,7 +3,7 @@
  * These match the database CHECK constraint: status IN ('setup', 'active', 'complete', 'archived')
  */
 
-import { toDateOnlyString } from './dateUtils';
+import { toDateOnlyString, europeanDate } from './dateUtils';
 
 export type EventStatus = 'setup' | 'active' | 'complete' | 'archived';
 
@@ -80,11 +80,7 @@ export function formatEventDate(dateStr: string | null | undefined): string {
     const date = new Date(dateOnly + 'T00:00:00');
     if (Number.isNaN(date.getTime())) return dateStr;
 
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
+    return europeanDate(date);
   } catch {
     return dateStr;
   }

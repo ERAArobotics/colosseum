@@ -13,6 +13,7 @@ import Modal from '../Modal';
 import './ScoringTab.css';
 import type { BracketResultType } from '../../../shared/bracketResult';
 import type { TeamInitialsSide } from '../../../shared/teamInitials';
+import Select from '../ui/Select';
 
 interface ScoreSubmission {
   id: number;
@@ -907,39 +908,24 @@ export default function ScoringTab() {
 
   // Render actions for event-scoped scores
   const renderEventActions = (score: ScoreSubmission) => (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: '1fr 1fr',
-        gap: '0.25rem',
-        width: '160px',
-        minWidth: '160px',
-      }}
-    >
+    <div className="score-row-actions">
       {score.status === 'pending' ? (
         <>
           <button
             className="btn btn-primary"
             onClick={() => handleAcceptEvent(score.id)}
-            style={{ fontSize: '0.85rem', padding: '0.4rem 0.6rem' }}
           >
             Accept
           </button>
           <button
             className="btn btn-danger"
             onClick={() => handleReject(score.id)}
-            style={{ fontSize: '0.85rem', padding: '0.4rem 0.6rem' }}
           >
             Reject
           </button>
           <button
             className="btn btn-secondary"
             onClick={() => handleEdit(score)}
-            style={{
-              fontSize: '0.85rem',
-              padding: '0.4rem 0.6rem',
-              gridColumn: '1 / 3',
-            }}
           >
             View Details
           </button>
@@ -949,14 +935,12 @@ export default function ScoringTab() {
           <button
             className="btn btn-secondary"
             onClick={() => handleRevertEvent(score.id)}
-            style={{ fontSize: '0.85rem', padding: '0.4rem 0.6rem' }}
           >
             Revert
           </button>
           <button
             className="btn btn-secondary"
             onClick={() => handleEdit(score)}
-            style={{ fontSize: '0.85rem', padding: '0.4rem 0.6rem' }}
           >
             View
           </button>
@@ -1007,8 +991,6 @@ export default function ScoringTab() {
 
   return (
     <div>
-      <h2>Scoring</h2>
-
       {/* Event Controls */}
       <div className="card">
         <div
@@ -1021,7 +1003,7 @@ export default function ScoringTab() {
         >
           <div style={{ minWidth: '150px' }}>
             <label>Status:</label>
-            <select
+            <Select
               className="field-input"
               value={eventFilterStatus}
               onChange={(e) => {
@@ -1033,11 +1015,11 @@ export default function ScoringTab() {
               <option value="pending">Pending</option>
               <option value="accepted">Accepted</option>
               <option value="rejected">Rejected</option>
-            </select>
+            </Select>
           </div>
           <div style={{ minWidth: '150px' }}>
             <label>Score Type:</label>
-            <select
+            <Select
               className="field-input"
               value={eventFilterType}
               onChange={(e) => {
@@ -1049,7 +1031,7 @@ export default function ScoringTab() {
               <option value="seeding">Seeding</option>
               <option value="bracket">Bracket</option>
               <option value="double_seeding">Double Seeding</option>
-            </select>
+            </Select>
           </div>
           <div style={{ marginLeft: 'auto', display: 'flex', gap: '0.5rem' }}>
             <button
@@ -1216,14 +1198,7 @@ export default function ScoringTab() {
             )}
           </div>
 
-          <div
-            style={{
-              display: 'flex',
-              gap: '0.5rem',
-              justifyContent: 'flex-end',
-              marginTop: '1.5rem',
-            }}
-          >
+          <div className="modal-actions">
             <button
               type="button"
               className="btn btn-secondary"

@@ -62,7 +62,7 @@ export default function BracketListTable({
         renderCell: (bracket) => (
           <div className="bracket-actions">
             <button
-              className="btn btn-primary"
+              className="btn btn-secondary"
               onClick={() => onSelect(bracket.id)}
             >
               View

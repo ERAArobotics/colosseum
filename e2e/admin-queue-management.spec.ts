@@ -5,6 +5,7 @@ import {
   seedAdminSession,
   setSessionCookie,
 } from './helpers/session';
+import { chooseOption } from './helpers/select';
 
 const EVENT_NAME = `E2E Admin Queue Mgmt ${Date.now()}`;
 const TEAM_A_NAME = 'E2E QMgmt Alpha';
@@ -243,7 +244,7 @@ test.describe('Admin queue management', () => {
       timeout: 15_000,
     });
 
-    await page.locator('select.queue-filter').selectOption('bracket');
+    await chooseOption(page.locator('button.queue-filter'), 'bracket');
 
     await expect(
       page.getByText('No queue items match the current filters.'),
@@ -265,7 +266,7 @@ test.describe('Admin queue management', () => {
       timeout: 15_000,
     });
 
-    await page.locator('select.queue-filter').selectOption('all');
+    await chooseOption(page.locator('button.queue-filter'), 'all');
 
     const row = seedingRow(page, TEAM_B_NAME, 1);
     await row.getByRole('button', { name: 'Called' }).click();

@@ -22,6 +22,9 @@ import {
 } from '../../utils/eventStatus';
 import { apiFetch } from '../../utils/api';
 import Modal from '../Modal';
+import ActionMenu from '../ActionMenu';
+import Select from '../ui/Select';
+import DatePicker from '../ui/DatePicker';
 
 interface EventFormData {
   name: string;
@@ -403,36 +406,27 @@ export default function EventsTab() {
           }}
         >
           <button
-            className="btn btn-primary"
+            className="btn btn-secondary"
             onClick={() => handleSelectEvent(event)}
             title="Select this event to work on"
           >
             Select
           </button>
-          <button
-            className="btn btn-secondary"
-            onClick={() => handleEdit(event)}
-            title="Edit event details"
-          >
-            Edit
-          </button>
-          <button
-            className="btn btn-danger"
-            onClick={() => handleDelete(event)}
-            title="Delete this event"
-          >
-            Delete
-          </button>
-          {getStatusActions(event).map((action) => (
-            <button
-              key={action.status}
-              className={`btn ${action.className}`}
-              onClick={() => handleStatusChange(event, action.status)}
-              title={`Change status to ${action.status}`}
-            >
-              {action.label}
-            </button>
-          ))}
+          <ActionMenu
+            label={`More actions for ${event.name}`}
+            items={[
+              { label: 'Edit', onSelect: () => handleEdit(event) },
+              ...getStatusActions(event).map((action) => ({
+                label: action.label,
+                onSelect: () => handleStatusChange(event, action.status),
+              })),
+              {
+                label: 'Delete',
+                danger: true,
+                onSelect: () => handleDelete(event),
+              },
+            ]}
+          />
         </div>
       ),
     },
@@ -442,15 +436,7 @@ export default function EventsTab() {
     <div>
       {/* Current Event - Prominent display */}
       {selectedEvent ? (
-        <div
-          className="card"
-          style={{
-            marginBottom: '1.5rem',
-            border: '2px solid var(--primary-color)',
-            background:
-              'linear-gradient(135deg, var(--card-bg) 0%, var(--bg-color) 100%)',
-          }}
-        >
+        <div className="card card-selected" style={{ marginBottom: '1.5rem' }}>
           <div
             style={{
               display: 'flex',
@@ -539,30 +525,50 @@ export default function EventsTab() {
               >
                 {getEventStatusLabel(selectedEvent.status)}
               </span>
-              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  gap: '0.5rem',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                }}
+              >
+                {getStatusActions(selectedEvent)
+                  .slice(0, 1)
+                  .map((action) => (
+                    <button
+                      key={action.status}
+                      className={`btn ${action.className}`}
+                      onClick={() =>
+                        handleStatusChange(selectedEvent, action.status)
+                      }
+                    >
+                      {action.label}
+                    </button>
+                  ))}
                 <button
                   className="btn btn-secondary"
                   onClick={() => handleEdit(selectedEvent)}
                 >
                   Edit
                 </button>
-                <button
-                  className="btn btn-danger"
-                  onClick={() => handleDelete(selectedEvent)}
-                >
-                  Delete
-                </button>
-                {getStatusActions(selectedEvent).map((action) => (
-                  <button
-                    key={action.status}
-                    className={`btn ${action.className}`}
-                    onClick={() =>
-                      handleStatusChange(selectedEvent, action.status)
-                    }
-                  >
-                    {action.label}
-                  </button>
-                ))}
+                <ActionMenu
+                  label={`More actions for ${selectedEvent.name}`}
+                  items={[
+                    ...getStatusActions(selectedEvent)
+                      .slice(1)
+                      .map((action) => ({
+                        label: action.label,
+                        onSelect: () =>
+                          handleStatusChange(selectedEvent, action.status),
+                      })),
+                    {
+                      label: 'Delete',
+                      danger: true,
+                      onSelect: () => handleDelete(selectedEvent),
+                    },
+                  ]}
+                />
               </div>
               {selectedEvent.status === 'complete' && (
                 <button
@@ -633,7 +639,7 @@ export default function EventsTab() {
             >
               Filter:
             </label>
-            <select
+            <Select
               id="status-filter"
               value={filterStatus}
               onChange={(e) =>
@@ -652,7 +658,7 @@ export default function EventsTab() {
               <option value="active">Active</option>
               <option value="complete">Complete</option>
               <option value="archived">Archived</option>
-            </select>
+            </Select>
           </div>
           <button className="btn btn-primary" onClick={handleCreateNew}>
             + Create New Event
@@ -684,176 +690,156 @@ export default function EventsTab() {
       {showModal && (
         <Modal onClose={handleCloseModal} style={{ maxWidth: '600px' }}>
           <h3>{editingEvent ? 'Edit Event' : 'Create New Event'}</h3>
-          <p
-            style={{
-              color: 'var(--secondary-color)',
-              marginBottom: '1.5rem',
-            }}
-          >
+          <p className="modal-lead">
             {editingEvent
               ? 'Update the event details below.'
               : 'Fill in the details for your new event.'}
           </p>
 
-          <form onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label htmlFor="event-name">Event Name *</label>
-              <input
-                id="event-name"
-                type="text"
-                className="field-input"
-                value={formData.name}
-                onChange={(e) =>
-                  setFormData({ ...formData, name: e.target.value })
-                }
-                placeholder="e.g., 2026 Botball Regional"
-                required
-                autoFocus
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="event-description">Description</label>
-              <textarea
-                id="event-description"
-                className="field-input"
-                rows={2}
-                value={formData.description}
-                onChange={(e) =>
-                  setFormData({ ...formData, description: e.target.value })
-                }
-                placeholder="Optional description of the event"
-              />
-            </div>
-
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: '1rem',
-              }}
-            >
+          <form onSubmit={handleSubmit} className="form-stack">
+            <fieldset className="form-section">
+              <legend>Details</legend>
               <div className="form-group">
-                <label htmlFor="event-date">Event Date</label>
+                <label htmlFor="event-name">Event Name *</label>
                 <input
-                  id="event-date"
-                  type="date"
-                  className="field-input"
-                  value={formData.event_date}
-                  onChange={(e) =>
-                    setFormData({ ...formData, event_date: e.target.value })
-                  }
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="event-location">Location</label>
-                <input
-                  id="event-location"
+                  id="event-name"
                   type="text"
                   className="field-input"
-                  value={formData.location}
+                  value={formData.name}
                   onChange={(e) =>
-                    setFormData({ ...formData, location: e.target.value })
+                    setFormData({ ...formData, name: e.target.value })
                   }
-                  placeholder="e.g., San Jose, CA"
+                  placeholder="e.g., ECER 2027 Botball"
+                  required
+                  autoFocus
                 />
               </div>
-            </div>
 
-            <div className="form-group">
-              <label htmlFor="seeding-rounds">Seeding Rounds</label>
-              <input
-                id="seeding-rounds"
-                type="number"
-                className="field-input"
-                value={formData.seeding_rounds}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    seeding_rounds: parseInt(e.target.value, 10) || 3,
-                  })
-                }
-                min={1}
-                max={10}
-                style={{ maxWidth: '100px' }}
-              />
-              <small style={{ color: 'var(--secondary-color)' }}>
-                Number of seeding rounds for this event (typically 3)
-              </small>
-            </div>
+              <div className="form-group">
+                <label htmlFor="event-description">Description</label>
+                <textarea
+                  id="event-description"
+                  className="field-input"
+                  rows={2}
+                  value={formData.description}
+                  onChange={(e) =>
+                    setFormData({ ...formData, description: e.target.value })
+                  }
+                  placeholder="Optional description of the event"
+                />
+              </div>
 
-            <div className="form-group">
-              <label htmlFor="min-rest-minutes">Minimum Rest (minutes)</label>
-              <input
-                id="min-rest-minutes"
-                type="number"
-                className="field-input"
-                value={formData.min_rest_minutes}
-                onChange={(e) => {
-                  const value = Number.parseInt(e.target.value, 10);
-                  setFormData({
-                    ...formData,
-                    min_rest_minutes: Number.isNaN(value)
-                      ? 0
-                      : Math.max(0, value),
-                  });
-                }}
-                min={0}
-                step={1}
-                style={{ maxWidth: '100px' }}
-              />
-              <small style={{ color: 'var(--secondary-color)' }}>
-                Warn before calling a team that played within this window. A
-                value of 0 disables recent-play warnings.
-              </small>
-            </div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label id="event-date-label">Event Date</label>
+                  <DatePicker
+                    aria-labelledby="event-date-label"
+                    value={formData.event_date}
+                    onChange={(event_date) =>
+                      setFormData({ ...formData, event_date })
+                    }
+                  />
+                </div>
 
-            <div className="form-group">
-              <label htmlFor="score-accept-mode">Score Accept Mode</label>
-              <select
-                id="score-accept-mode"
-                className="field-input"
-                value={formData.score_accept_mode}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    score_accept_mode: e.target.value as ScoreAcceptMode,
-                  })
-                }
-              >
-                <option value="manual">
-                  Manual (admin reviews each score)
-                </option>
-                <option value="auto_accept_seeding">
-                  Auto-accept seeding scores only
-                </option>
-                <option value="auto_accept_all">
-                  Auto-accept all scores (seeding + bracket)
-                </option>
-              </select>
-              {formData.score_accept_mode === 'auto_accept_all' && (
-                <small
-                  style={{
-                    color: 'var(--warning-color, #f59e0b)',
-                    display: 'block',
-                    marginTop: '0.25rem',
-                  }}
+                <div className="form-group">
+                  <label htmlFor="event-location">Location</label>
+                  <input
+                    id="event-location"
+                    type="text"
+                    className="field-input"
+                    value={formData.location}
+                    onChange={(e) =>
+                      setFormData({ ...formData, location: e.target.value })
+                    }
+                    placeholder="e.g., Linz, Austria"
+                  />
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset className="form-section">
+              <legend>Match day</legend>
+              <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="seeding-rounds">Seeding Rounds</label>
+                  <input
+                    id="seeding-rounds"
+                    type="number"
+                    className="field-input"
+                    value={formData.seeding_rounds}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        seeding_rounds: parseInt(e.target.value, 10) || 3,
+                      })
+                    }
+                    min={1}
+                    max={10}
+                  />
+                  <small className="form-hint">Typically 3.</small>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="min-rest-minutes">
+                    Minimum Rest (minutes)
+                  </label>
+                  <input
+                    id="min-rest-minutes"
+                    type="number"
+                    className="field-input"
+                    value={formData.min_rest_minutes}
+                    onChange={(e) => {
+                      const value = Number.parseInt(e.target.value, 10);
+                      setFormData({
+                        ...formData,
+                        min_rest_minutes: Number.isNaN(value)
+                          ? 0
+                          : Math.max(0, value),
+                      });
+                    }}
+                    min={0}
+                    step={1}
+                  />
+                  <small className="form-hint">
+                    Warns before calling a team that just played. 0 turns it
+                    off.
+                  </small>
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label id="score-accept-mode-label">Score Accept Mode</label>
+                <Select
+                  aria-labelledby="score-accept-mode-label"
+                  className="field-input"
+                  value={formData.score_accept_mode}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      score_accept_mode: e.target.value as ScoreAcceptMode,
+                    })
+                  }
                 >
-                  Warning: Auto-accepting bracket scores is risky — incorrect
-                  scores will immediately alter bracket progression.
-                </small>
-              )}
-            </div>
+                  <option value="manual">
+                    Manual (admin reviews each score)
+                  </option>
+                  <option value="auto_accept_seeding">
+                    Auto-accept seeding scores only
+                  </option>
+                  <option value="auto_accept_all">
+                    Auto-accept all scores (seeding + bracket)
+                  </option>
+                </Select>
+                {formData.score_accept_mode === 'auto_accept_all' && (
+                  <small className="form-hint form-hint--warning">
+                    Auto-accepting bracket scores is risky: an incorrect score
+                    immediately alters bracket progression.
+                  </small>
+                )}
+              </div>
+            </fieldset>
 
-            <div
-              style={{
-                display: 'flex',
-                gap: '0.5rem',
-                justifyContent: 'flex-end',
-                marginTop: '1.5rem',
-              }}
-            >
+            <div className="modal-actions">
               <button
                 type="button"
                 className="btn btn-secondary"

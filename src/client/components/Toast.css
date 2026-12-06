@@ -1,6 +1,7 @@
+/* Sits below the navbar so a notification never covers its controls. */
 .toast-container {
   position: fixed;
-  top: 1rem;
+  top: 5rem;
   right: 1rem;
   z-index: 10000;
   display: flex;
@@ -9,15 +10,19 @@
   max-width: 400px;
 }
 
+/* The icon carries the status colour. */
 .toast {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   padding: 0.875rem 1rem;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(229, 236, 246, 0.14);
+  border-radius: var(--radius-lg);
+  background: var(--ink-900);
+  color: var(--eraa-light);
+  box-shadow: var(--shadow-lg);
   animation: slideIn 0.3s ease-out;
-  font-size: 0.9rem;
+  font-size: 0.9375rem;
 }
 
 @keyframes slideIn {
@@ -31,30 +36,31 @@
   }
 }
 
-.toast-success {
-  background: #10b981;
-  color: white;
-}
-
-.toast-error {
-  background: #ef4444;
-  color: white;
-}
-
-.toast-warning {
-  background: #f59e0b;
-  color: white;
-}
-
-.toast-info {
-  background: #3b82f6;
-  color: white;
-}
-
 .toast-icon {
-  font-size: 1.1rem;
-  font-weight: bold;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 700;
   flex-shrink: 0;
+  color: #fff;
+  background: var(--edition);
+}
+
+.toast-success .toast-icon {
+  background: #17935a;
+}
+
+.toast-error .toast-icon {
+  background: #d92b2b;
+}
+
+.toast-warning .toast-icon {
+  background: #e5a400;
+  color: var(--ink-950);
 }
 
 .toast-message {
@@ -77,9 +83,4 @@
 
 .toast-close:hover {
   opacity: 1;
-}
-
-/* Dark mode support */
-[data-theme='dark'] .toast {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }

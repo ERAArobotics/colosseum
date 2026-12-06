@@ -9,6 +9,8 @@ import {
 import { spectatorEventPath } from '../utils/routes';
 import { apiFetch } from '../utils/api';
 import './SpectatorShared.css';
+import { Kicker } from '../components/Arc';
+import { CalendarBlankIcon, MapPinIcon } from '../components/icons';
 import './SpectatorEvents.css';
 
 interface PublicEvent {
@@ -44,8 +46,9 @@ export default function SpectatorEvents() {
     <div className="app">
       <Navbar />
       <main className="spectator-events-container spectator-shell-container">
-        <div className="spectator-events-header">
-          <h2>Spectator</h2>
+        <div className="page-header spectator-events-header">
+          <Kicker>Live results</Kicker>
+          <h2 className="headline with-stop">Spectator</h2>
           <p>Select an event to view live scores and results.</p>
         </div>
 
@@ -76,13 +79,14 @@ export default function SpectatorEvents() {
                 <div className="spectator-event-card-details">
                   {event.event_date && (
                     <span className="spectator-event-card-detail">
-                      <span aria-hidden>📅</span>{' '}
+                      <CalendarBlankIcon weight="duotone" aria-hidden="true" />
                       {formatEventDate(event.event_date)}
                     </span>
                   )}
                   {event.location && (
                     <span className="spectator-event-card-detail">
-                      <span aria-hidden>📍</span> {event.location}
+                      <MapPinIcon weight="duotone" aria-hidden="true" />
+                      {event.location}
                     </span>
                   )}
                 </div>

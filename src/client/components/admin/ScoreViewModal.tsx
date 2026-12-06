@@ -34,6 +34,7 @@ import {
   stripLegacyInitialsFields,
   type TeamInitialsSide,
 } from '../../../shared/teamInitials';
+import Select from '../ui/Select';
 
 interface TeamInitialsRow {
   key: string;
@@ -701,7 +702,7 @@ export default function ScoreViewModal({
         <div className="score-view-result-panel">
           <label>
             Result
-            <select
+            <Select
               className="score-input"
               value={resultType}
               disabled={isReadOnly}
@@ -717,13 +718,13 @@ export default function ScoreViewModal({
               <option value="standard">Normal score</option>
               <option value="no_contest">No contest</option>
               <option value="disqualification">Disqualification</option>
-            </select>
+            </Select>
           </label>
           {resultType === 'disqualification' && (
             <>
               <label>
                 Disqualified team
-                <select
+                <Select
                   className="score-input"
                   value={disqualifiedTeamId ?? ''}
                   disabled={isReadOnly}
@@ -748,7 +749,7 @@ export default function ScoreViewModal({
                         score.bracket_team2_number}
                     </option>
                   )}
-                </select>
+                </Select>
               </label>
               <label>
                 Private reason or rule reference
@@ -776,7 +777,7 @@ export default function ScoreViewModal({
             gap: '0.5rem',
             padding: '0.75rem 1rem',
             marginBottom: '1rem',
-            background: 'var(--primary-color)',
+            background: 'var(--accent)',
             color: 'white',
             borderRadius: '0.5rem',
             fontWeight: 600,

@@ -14,6 +14,8 @@ import type { Team, TeamStatus } from '../../types/teams';
 import { apiFetch } from '../../utils/api';
 import Modal from '../Modal';
 import './TeamsTab.css';
+import ActionMenu from '../ActionMenu';
+import Select from '../ui/Select';
 
 interface TeamFormData {
   team_number: string;
@@ -575,7 +577,7 @@ export default function TeamsTab() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
-          <select
+          <Select
             className="field-input teams-filter"
             value={filterStatus}
             onChange={(e) =>
@@ -587,7 +589,7 @@ export default function TeamsTab() {
                 {opt.label}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       </div>
 
@@ -657,12 +659,6 @@ export default function TeamsTab() {
                 header: { full: 'Actions' },
                 renderCell: (team) => (
                   <div className="team-actions">
-                    <button
-                      className="btn btn-secondary"
-                      onClick={() => handleEdit(team)}
-                    >
-                      Edit
-                    </button>
                     {team.status !== 'checked_in' && (
                       <button
                         className="btn btn-success"
@@ -671,12 +667,17 @@ export default function TeamsTab() {
                         Check In
                       </button>
                     )}
-                    <button
-                      className="btn btn-danger"
-                      onClick={() => handleDelete(team)}
-                    >
-                      Delete
-                    </button>
+                    <ActionMenu
+                      label={`More actions for team ${team.team_number}`}
+                      items={[
+                        { label: 'Edit', onSelect: () => handleEdit(team) },
+                        {
+                          label: 'Delete',
+                          danger: true,
+                          onSelect: () => handleDelete(team),
+                        },
+                      ]}
+                    />
                   </div>
                 ),
               },
@@ -703,12 +704,7 @@ export default function TeamsTab() {
       {showModal && (
         <Modal onClose={handleCloseModal} style={{ maxWidth: '500px' }}>
           <h3>{editingTeam ? 'Edit Team' : 'Add New Team'}</h3>
-          <p
-            style={{
-              color: 'var(--secondary-color)',
-              marginBottom: '1.5rem',
-            }}
-          >
+          <p className="modal-lead">
             {editingTeam
               ? 'Update the team details below.'
               : 'Enter the details for the new team.'}
@@ -758,14 +754,14 @@ export default function TeamsTab() {
                 }
                 placeholder="Optional (defaults to 'team# team_name')"
               />
-              <small style={{ color: 'var(--secondary-color)' }}>
+              <small className="form-hint">
                 Leave blank to auto-generate from team number and name
               </small>
             </div>
 
             <div className="form-group">
               <label htmlFor="team-status">Status</label>
-              <select
+              <Select
                 id="team-status"
                 className="field-input"
                 value={formData.status}
@@ -783,17 +779,10 @@ export default function TeamsTab() {
                     </option>
                   ),
                 )}
-              </select>
+              </Select>
             </div>
 
-            <div
-              style={{
-                display: 'flex',
-                gap: '0.5rem',
-                justifyContent: 'flex-end',
-                marginTop: '1.5rem',
-              }}
-            >
+            <div className="modal-actions">
               <button
                 type="button"
                 className="btn btn-secondary"
@@ -941,14 +930,7 @@ export default function TeamsTab() {
             </div>
           )}
 
-          <div
-            style={{
-              display: 'flex',
-              gap: '0.5rem',
-              justifyContent: 'flex-end',
-              marginTop: '1.5rem',
-            }}
-          >
+          <div className="modal-actions">
             <button
               type="button"
               className="btn btn-secondary"
@@ -1040,14 +1022,7 @@ export default function TeamsTab() {
             )}
           </div>
 
-          <div
-            style={{
-              display: 'flex',
-              gap: '0.5rem',
-              justifyContent: 'flex-end',
-              marginTop: '1.5rem',
-            }}
-          >
+          <div className="modal-actions">
             <button
               type="button"
               className="btn btn-secondary"

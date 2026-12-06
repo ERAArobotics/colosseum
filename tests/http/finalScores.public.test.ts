@@ -202,6 +202,39 @@ describe('Public Final Scores API', () => {
     });
   });
 
+  describe('GET /brackets/:id/standings/public', () => {
+    it('shows live places without scores before the event is released', async () => {
+      const event = await createUnreleasedEvent();
+      const bracket = await seedBracket(testDb.db, { event_id: event.id });
+      const team = await seedTeam(testDb.db, {
+        event_id: event.id,
+        team_number: 9,
+        team_name: 'Live Team',
+      });
+      await testDb.db.run(
+        `INSERT INTO bracket_entries (bracket_id, team_id, seed_position, is_bye, final_rank)
+         VALUES (?, ?, 1, FALSE, 1)`,
+        [bracket.id, team.id],
+      );
+      const res = await http.get<{ entries: Record<string, unknown>[] }>(
+        `${baseUrl}/brackets/${bracket.id}/standings/public`,
+      );
+      expect(res.status).toBe(200);
+      expect(res.json.entries).toHaveLength(1);
+      for (const entry of res.json.entries) {
+        expect(entry).toHaveProperty('live_state');
+        expect(entry).not.toHaveProperty('final_rank');
+        expect(entry).not.toHaveProperty('total');
+        expect(entry).not.toHaveProperty('doc_score');
+      }
+    });
+
+    it('returns 404 for nonexistent bracket', async () => {
+      const res = await http.get(`${baseUrl}/brackets/99999/standings/public`);
+      expect(res.status).toBe(404);
+    });
+  });
+
   describe('GET /brackets/:id/rankings/public', () => {
     it('returns 404 for unreleased complete event', async () => {
       const event = await createUnreleasedEvent();

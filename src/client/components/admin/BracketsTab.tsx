@@ -31,6 +31,7 @@ import { useScopedLoad } from '../../hooks/useScopedLoad';
 import { nextPowerOfTwo } from '@shared/bracketSize';
 import Modal from '../Modal';
 import './BracketsTab.css';
+import Select from '../ui/Select';
 
 interface BracketFormData {
   name: string;
@@ -983,14 +984,7 @@ export default function BracketsTab() {
               </>
             )}
 
-            <div
-              style={{
-                display: 'flex',
-                gap: '0.5rem',
-                justifyContent: 'flex-end',
-                marginTop: '1.5rem',
-              }}
-            >
+            <div className="modal-actions">
               <button
                 type="button"
                 className="btn btn-secondary"
@@ -1025,14 +1019,7 @@ export default function BracketsTab() {
           style={{ maxWidth: '500px' }}
         >
           <h3>Edit Bracket</h3>
-          <p
-            style={{
-              color: 'var(--secondary-color)',
-              marginBottom: '1.5rem',
-            }}
-          >
-            Update bracket details.
-          </p>
+          <p className="modal-lead">Update bracket details.</p>
 
           <form onSubmit={handleUpdate}>
             <div className="form-group">
@@ -1053,7 +1040,7 @@ export default function BracketsTab() {
 
             <div className="form-group">
               <label htmlFor="edit-bracket-size">Bracket Size *</label>
-              <select
+              <Select
                 id="edit-bracket-size"
                 className="field-input"
                 value={formData.bracket_size}
@@ -1069,7 +1056,7 @@ export default function BracketsTab() {
                     {size} teams
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div className="form-group">
@@ -1108,14 +1095,7 @@ export default function BracketsTab() {
               />
             </div>
 
-            <div
-              style={{
-                display: 'flex',
-                gap: '0.5rem',
-                justifyContent: 'flex-end',
-                marginTop: '1.5rem',
-              }}
-            >
+            <div className="modal-actions">
               <button
                 type="button"
                 className="btn btn-secondary"

@@ -29,6 +29,10 @@ import {
   queueEtag,
 } from '../services/queueVersion';
 import { nextPowerOfTwo } from '../../shared/bracketSize';
+import {
+  deriveLiveStandings,
+  type LiveStandingGame,
+} from '../../shared/bracketLiveStandings';
 
 const router = express.Router();
 
@@ -238,6 +242,61 @@ router.get('/:id', async (req: Request, res: Response) => {
   });
 });
 
+// GET /brackets/:id/standings/public - Live places while the bracket is played
+// (public; blocked for archived events). Carries nothing beyond what the public
+// game results already imply: no scores and no stored final_rank.
+router.get('/:id/standings/public', async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const db = await getDatabase();
+
+  const bracket = await db.get<{ id: number; event_id: number }>(
+    'SELECT id, event_id FROM brackets WHERE id = ?',
+    [id],
+  );
+  if (!bracket || (await isEventArchived(bracket.event_id))) {
+    return res.status(404).json({ error: 'Not found' });
+  }
+
+  const rows = await db.all<{
+    id: number;
+    team_id: number;
+    seed_position: number;
+    team_number: number | null;
+    team_name: string | null;
+    display_name: string | null;
+  }>(
+    `SELECT be.id, be.team_id, be.seed_position,
+            t.team_number, t.team_name, t.display_name
+     FROM bracket_entries be
+     JOIN teams t ON be.team_id = t.id
+     WHERE be.bracket_id = ? AND be.is_bye = ?
+     ORDER BY be.seed_position ASC`,
+    [bracket.id, false],
+  );
+  const games = await db.all<LiveStandingGame>(
+    `SELECT bracket_side, round_number, status, loser_id
+     FROM bracket_games WHERE bracket_id = ?`,
+    [bracket.id],
+  );
+  const live = deriveLiveStandings(
+    rows.map((row) => row.team_id),
+    games,
+  );
+
+  res.json({
+    entries: rows.map((row) => {
+      const standing = live.get(row.team_id);
+      return {
+        ...row,
+        bracket_id: bracket.id,
+        live_state: standing?.state ?? null,
+        live_rank: standing?.rank ?? null,
+        live_rank_ceiling: standing?.rankCeiling ?? null,
+      };
+    }),
+  });
+});
+
 // GET /brackets/:id/rankings/public - Public bracket rankings (released completed events only)
 router.get('/:id/rankings/public', async (req: Request, res: Response) => {
   const { id } = req.params;
@@ -312,8 +371,31 @@ router.get(
       bracket.event_id,
       bracket.id,
     );
+    const games = await db.all<LiveStandingGame>(
+      `SELECT bracket_side, round_number, status, loser_id
+       FROM bracket_games WHERE bracket_id = ?`,
+      [bracket.id],
+    );
+    const live = deriveLiveStandings(
+      entries
+        .filter((entry) => !entry.is_bye && entry.team_id !== null)
+        .map((entry) => entry.team_id as number),
+      games,
+    );
 
-    res.json({ weight: bracket.weight, entries });
+    res.json({
+      weight: bracket.weight,
+      entries: entries.map((entry) => {
+        const standing =
+          entry.team_id === null ? undefined : live.get(entry.team_id);
+        return {
+          ...entry,
+          live_state: standing?.state ?? null,
+          live_rank: standing?.rank ?? null,
+          live_rank_ceiling: standing?.rankCeiling ?? null,
+        };
+      }),
+    });
   },
 );
 

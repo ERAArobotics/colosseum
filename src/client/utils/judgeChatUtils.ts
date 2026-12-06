@@ -1,4 +1,5 @@
 import { formatDate } from './dateUtils';
+import { europeanDate, europeanTime } from './dateUtils';
 
 export interface JudgeChatMessage {
   id: number;
@@ -113,7 +114,7 @@ export function formatChatDate(dateString: string): string {
   if (date.toDateString() === yesterday.toDateString()) {
     return 'Yesterday';
   }
-  return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  return europeanDate(date).slice(0, 6);
 }
 
 export function formatRelativeActivity(
@@ -145,7 +146,7 @@ export function truncatePreview(text: string | null, maxLen = 60): string {
 
 export function formatChatTime(dateString: string): string {
   const date = new Date(dateString);
-  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return europeanTime(date);
 }
 
 export function groupMessagesByDate(

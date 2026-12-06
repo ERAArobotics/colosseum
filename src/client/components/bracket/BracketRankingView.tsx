@@ -18,6 +18,8 @@ interface BracketRankingViewProps {
   loading: boolean;
   onRefresh?: () => void;
   variant?: 'default' | 'spectator';
+  /** Places only: scores stay hidden until the event releases them. */
+  placesOnly?: boolean;
 }
 
 function getRankLabel(rank: number): string {
@@ -47,6 +49,38 @@ const SORT_FIELDS = [
 ] as const;
 type SortField = (typeof SORT_FIELDS)[number];
 
+function placeOf(entry: BracketEntryWithRank): number | null {
+  return entry.final_rank ?? entry.live_rank ?? null;
+}
+
+/**
+ * Teams still playing sort ahead of every placed team: winners bracket first,
+ * then redemption.
+ */
+function placeSortValue(entry: BracketEntryWithRank): number | null {
+  const place = placeOf(entry);
+  if (place !== null) return place;
+  if (entry.live_state === 'winners') return 0;
+  if (entry.live_state === 'redemption') return 0.5;
+  return null;
+}
+
+const SCORE_COLUMN_IDS = new Set([
+  'raw_score',
+  'doc_score',
+  'raw_seeding',
+  'raw_double_seeding',
+  'weighted_de',
+  'total',
+]);
+
+const LIVE_STATE_LABELS = {
+  winners: 'Winners bracket',
+  redemption: 'Redemption',
+  eliminated: 'Eliminated',
+  champion: 'Champion',
+} as const;
+
 function getTeamName(entry: BracketEntryWithRank): string {
   return entry.team_name ?? entry.display_name ?? '';
 }
@@ -64,7 +98,7 @@ function compareEntries(
 ): number {
   switch (field) {
     case 'place':
-      return compareNullableNumber(a.final_rank, b.final_rank, dir);
+      return compareNullableNumber(placeSortValue(a), placeSortValue(b), dir);
     case 'team_number':
       return compareNullableNumber(a.team_number, b.team_number, dir);
     case 'team_name':
@@ -97,13 +131,22 @@ function compareEntries(
 }
 
 export default function BracketRankingView(props: BracketRankingViewProps) {
-  const { rankings, weight, loading, onRefresh, variant = 'default' } = props;
+  const {
+    rankings,
+    weight,
+    loading,
+    onRefresh,
+    variant = 'default',
+    placesOnly = false,
+  } = props;
   const refreshedRef = useRef(false);
   const { sortField, sortDirection, onSort } = useTableSort<SortField>({
     initialField: 'place',
     fields: SORT_FIELDS,
   });
-  const isSpectator = variant === 'spectator';
+  // The few place columns fit a phone; only the wide score table needs the
+  // spectator's sticky, sideways-scrolling layout.
+  const isSpectator = variant === 'spectator' && !placesOnly;
 
   useEffect(() => {
     if (!refreshedRef.current && onRefresh) {
@@ -117,7 +160,13 @@ export default function BracketRankingView(props: BracketRankingViewProps) {
     [rankings],
   );
   const rankedCount = useMemo(
-    () => realEntries.filter((entry) => entry.final_rank !== null).length,
+    () => realEntries.filter((entry) => placeOf(entry) !== null).length,
+    [realEntries],
+  );
+  const isLive = useMemo(
+    () =>
+      realEntries.some((entry) => entry.live_state != null) &&
+      realEntries.some((entry) => placeOf(entry) === null),
     [realEntries],
   );
 
@@ -132,7 +181,7 @@ export default function BracketRankingView(props: BracketRankingViewProps) {
   const stickyNum = isSpectator ? 'sticky-col sticky-col-team-number' : '';
   const stickyName = isSpectator ? 'sticky-col sticky-col-team-name' : '';
 
-  const columns: UnifiedColumnDef<BracketEntryWithRank>[] = useMemo(
+  const allColumns: UnifiedColumnDef<BracketEntryWithRank>[] = useMemo(
     () => [
       {
         kind: 'data',
@@ -145,13 +194,37 @@ export default function BracketRankingView(props: BracketRankingViewProps) {
         cellClassName: ['rank-cell', stickyRank].filter(Boolean).join(' '),
         title: 'DE Place',
         sortAriaLabel: 'Sort by DE place',
-        renderCell: (entry) =>
-          entry.final_rank !== null ? (
-            <strong>{getRankLabel(entry.final_rank)}</strong>
-          ) : (
-            <span style={{ color: 'var(--secondary-color)' }}>—</span>
-          ),
+        renderCell: (entry) => {
+          const place = placeOf(entry);
+          if (place !== null) return <strong>{getRankLabel(place)}</strong>;
+          if (entry.live_rank_ceiling != null) {
+            return (
+              <span className="ranking-live-ceiling">
+                At least {getRankLabel(entry.live_rank_ceiling)}
+              </span>
+            );
+          }
+          return <span style={{ color: 'var(--secondary-color)' }}>—</span>;
+        },
       },
+      ...(isLive
+        ? [
+            {
+              kind: 'data' as const,
+              id: 'live_state',
+              header: { full: 'Status', short: 'Status' },
+              cellClassName: 'ranking-live-state-cell',
+              renderCell: (entry: BracketEntryWithRank) =>
+                entry.live_state ? (
+                  <span
+                    className={`ranking-live-state ranking-live-state--${entry.live_state}`}
+                  >
+                    {LIVE_STATE_LABELS[entry.live_state]}
+                  </span>
+                ) : null,
+            },
+          ]
+        : []),
       {
         kind: 'data',
         id: 'team_number',
@@ -266,7 +339,15 @@ export default function BracketRankingView(props: BracketRankingViewProps) {
         ),
       },
     ],
-    [stickyName, stickyNum, stickyRank, weight],
+    [isLive, stickyName, stickyNum, stickyRank, weight],
+  );
+
+  const columns = useMemo(
+    () =>
+      placesOnly
+        ? allColumns.filter((column) => !SCORE_COLUMN_IDS.has(column.id))
+        : allColumns,
+    [allColumns, placesOnly],
   );
 
   if (loading) {
@@ -301,10 +382,15 @@ export default function BracketRankingView(props: BracketRankingViewProps) {
     >
       <div className="seeding-section-header">
         <div>
-          <h3>Rankings ({rankedCount} placed)</h3>
+          <h3>
+            {isLive ? 'Live standings' : 'Rankings'} ({rankedCount} placed)
+          </h3>
           <p className="seeding-section-description">
-            Overall is the sum of doc score, raw seeding, raw double seeding,
-            and weighted DE.
+            {isLive
+              ? `The bracket is still running. Eliminated teams already hold their final place; teams still playing show the place they have at least secured.${placesOnly ? '' : ' DE scores are filled in once the final is played.'}`
+              : placesOnly
+                ? 'Final places of the bracket. Scores follow once the event releases them.'
+                : 'Overall is the sum of doc score, raw seeding, raw double seeding, and weighted DE.'}
           </p>
         </div>
       </div>
@@ -317,7 +403,17 @@ export default function BracketRankingView(props: BracketRankingViewProps) {
         sortDirection={sortDirection}
         onSort={onSort}
         headerLabelVariant="seeding"
-        rowClassName={(entry) => getRankRowClass(entry.final_rank)}
+        mobileLayout={placesOnly ? 'stack' : undefined}
+        rowClassName={(entry) =>
+          [
+            getRankRowClass(entry.final_rank),
+            entry.live_state === 'eliminated' && isLive
+              ? 'ranking-row-eliminated'
+              : '',
+          ]
+            .filter(Boolean)
+            .join(' ') || undefined
+        }
         wrapperClassName={`table-responsive${isSpectator ? ' seeding-table-responsive-spectator' : ''}`}
         tableClassName={`seeding-table seeding-unified-table${isSpectator ? ' seeding-table-spectator' : ''}`}
       />

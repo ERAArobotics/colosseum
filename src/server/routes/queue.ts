@@ -19,6 +19,10 @@ import {
   mergeBracketQueueItems,
 } from '../services/bracketQueueOrder';
 import { getTeamRest } from '../services/teamRest';
+import {
+  timingActorFromRequest,
+  withTimingActor,
+} from '../services/timingCapture';
 import { auditRequest } from './audit';
 
 const router = express.Router();
@@ -336,21 +340,26 @@ router.post('/', requireAuth, async (req: AuthRequest, res: Response) => {
       position = (maxPos?.max_pos ?? 0) + 1;
     }
 
-    const result = await db.run(
-      `INSERT INTO game_queue (
+    const result = await withTimingActor(
+      db,
+      timingActorFromRequest(req),
+      (tx) =>
+        tx.run(
+          `INSERT INTO game_queue (
          event_id, bracket_game_id, seeding_team_id, seeding_round, double_seeding_match_id,
          queue_type, queue_position, status, table_number
        ) VALUES (?, ?, ?, ?, ?, ?, ?, 'queued', ?) RETURNING id`,
-      [
-        event_id,
-        queue_type === 'bracket' ? bracket_game_id : null,
-        queue_type === 'seeding' ? seeding_team_id : null,
-        queue_type === 'seeding' ? seeding_round : null,
-        queue_type === 'double_seeding' ? double_seeding_match_id : null,
-        queue_type,
-        position,
-        table_number ?? null,
-      ],
+          [
+            event_id,
+            queue_type === 'bracket' ? bracket_game_id : null,
+            queue_type === 'seeding' ? seeding_team_id : null,
+            queue_type === 'seeding' ? seeding_round : null,
+            queue_type === 'double_seeding' ? double_seeding_match_id : null,
+            queue_type,
+            position,
+            table_number ?? null,
+          ],
+        ),
     );
     await bumpQueueVersion(db, Number(event_id));
 
@@ -739,15 +748,20 @@ router.patch(
     // The status expression reads the other stored confirmation at update
     // time. Concurrent confirmations therefore reconcile to `arrived`
     // regardless of which request acquires the row lock first.
-    const result = await db.run(
-      `UPDATE game_queue
+    const result = await withTimingActor(
+      db,
+      timingActorFromRequest(req),
+      (tx) =>
+        tx.run(
+          `UPDATE game_queue
        SET ${presentColumn} = ?,
            status = CASE
              WHEN ? AND ${otherPresentColumn} = ? THEN 'arrived'
              ELSE 'called'
            END
        WHERE id = ? AND status = 'called' AND ${snapshot.sql}`,
-      [nextPresentId, present, otherTeamId, id, ...snapshot.params],
+          [nextPresentId, present, otherTeamId, id, ...snapshot.params],
+        ),
     );
 
     if ((result.changes ?? 0) === 0) {
@@ -847,9 +861,14 @@ router.patch('/:id', requireAuth, async (req: AuthRequest, res: Response) => {
     ].join(', ');
     const values = updates.map(([, value]) => value);
 
-    const result = await db.run(
-      `UPDATE game_queue SET ${setClause} WHERE id = ?${updateGuard}`,
-      [...values, id, ...updateGuardParams],
+    const result = await withTimingActor(
+      db,
+      timingActorFromRequest(req),
+      (tx) =>
+        tx.run(
+          `UPDATE game_queue SET ${setClause} WHERE id = ?${updateGuard}`,
+          [...values, id, ...updateGuardParams],
+        ),
     );
 
     if (result.changes === 0) {
@@ -908,7 +927,11 @@ router.patch(
     params.push(id);
 
     const oldItem = await db.get('SELECT * FROM game_queue WHERE id = ?', [id]);
-    const result = await db.run(query, params);
+    const result = await withTimingActor(
+      db,
+      timingActorFromRequest(req),
+      (tx) => tx.run(query, params),
+    );
 
     if (result.changes === 0) {
       return res.status(404).json({ error: 'Queue item not found' });
@@ -942,7 +965,9 @@ router.delete('/:id', requireAuth, async (req: AuthRequest, res: Response) => {
     [id],
   );
 
-  await db.run('DELETE FROM game_queue WHERE id = ?', [id]);
+  await withTimingActor(db, timingActorFromRequest(req), (tx) =>
+    tx.run('DELETE FROM game_queue WHERE id = ?', [id]),
+  );
 
   if (existing) {
     await bumpQueueVersion(db, existing.event_id);

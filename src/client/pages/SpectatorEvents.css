@@ -3,29 +3,12 @@
   min-width: 0;
 }
 
-.spectator-events-header {
-  text-align: center;
-  margin-bottom: 2rem;
-}
-
-.spectator-events-header h2 {
-  margin: 0 0 0.25rem;
-}
-
-.spectator-events-header p {
-  color: var(--secondary-color);
-  margin: 0;
-  font-size: 1.1rem;
-}
-
-/* Event cards grid */
 .spectator-events-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
-/* Individual event card */
 .spectator-event-card {
   display: flex;
   flex-direction: column;
@@ -35,86 +18,66 @@
   color: inherit;
   text-align: left;
   text-decoration: none;
-  background-color: var(--card-bg);
-  border: 2px solid var(--border-color);
-  border-radius: 1rem;
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   padding: 1.5rem;
   cursor: pointer;
-  transition:
-    border-color 0.3s,
-    box-shadow 0.3s,
-    transform 0.3s;
-  box-shadow: var(--shadow);
+  transition: border-color var(--duration-fast) var(--ease-standard);
 }
 
 .spectator-event-card:hover {
-  border-color: var(--primary-color);
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-4px);
-}
-
-.spectator-event-card:focus-visible {
-  outline: 2px solid var(--primary-color);
-  outline-offset: 2px;
+  border-color: var(--edition);
 }
 
 .spectator-event-card-header {
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.875rem;
 }
 
 .spectator-event-card h3 {
-  font-size: 1.25rem;
-  margin: 0 0 0.75rem;
-  color: var(--text-color);
+  margin: 0 0 0.875rem;
+  font-size: 1.375rem;
 }
 
 .spectator-event-card-details {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: 0.25rem;
 }
 
 .spectator-event-card-detail {
-  font-size: 0.875rem;
-  color: var(--secondary-color);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+
+.spectator-event-card-detail svg {
+  flex-shrink: 0;
+  font-size: 1rem;
+  color: var(--text-faint);
 }
 
 .spectator-event-card-badge {
   display: inline-block;
   align-self: flex-start;
-  margin-top: 0.75rem;
-  padding: 0.25rem 0.625rem;
-  border-radius: 0.375rem;
+  margin-top: 1rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 500;
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--info-bg);
+  color: var(--info-fg);
 }
 
-[data-theme='dark'] .spectator-event-card-badge {
-  background: #1e3a8a;
-  color: #93c5fd;
-}
-
-/* Responsive */
 @media (max-width: 768px) {
   .spectator-events-grid {
     grid-template-columns: 1fr;
-    gap: 1rem;
   }
 
   .spectator-event-card {
     padding: 1.25rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .spectator-event-card {
-    padding: 1rem;
-    border-radius: 0.75rem;
-  }
-
-  .spectator-event-card h3 {
-    font-size: 1.1rem;
   }
 }

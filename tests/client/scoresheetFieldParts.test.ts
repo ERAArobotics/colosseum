@@ -15,6 +15,7 @@ import {
   getRepeatableGroupLiveDerivedColumns,
   getSupportedRepeatableChildFields,
 } from '../../src/client/components/scoresheet/ScoresheetFieldParts';
+import { parseOptions } from '../../src/client/components/ui/Select';
 import {
   getDisplayedNumberValue,
   getNumberPlaceholder,
@@ -104,62 +105,87 @@ describe('OptionButtonGroup', () => {
   });
 });
 
+// The dropdown renders through a popover, so its options never reach static
+// markup; read them from the element OptionSelect hands to Select instead.
+type OptionSelectProps = Parameters<typeof OptionSelect>[0];
+const describeSelect = (props: OptionSelectProps) => {
+  const select = OptionSelect(props) as React.ReactElement<{
+    value: unknown;
+    children: React.ReactNode;
+  }>;
+  return {
+    value: String(select.props.value),
+    options: parseOptions(select.props.children)
+      .flatMap((group) => group.items)
+      .map((item) => [item.value, item.label]),
+  };
+};
+
 describe('OptionSelect', () => {
   it('lists options after the placeholder', () => {
-    const html = render(
-      h(OptionSelect, { options, value: 2, onChange: () => {} }),
-    );
-    expect(html).toContain(
-      '<option value="">Select...</option><option value="1">One</option><option value="2" selected="">Two</option>',
-    );
+    expect(describeSelect({ options, value: 2, onChange: () => {} })).toEqual({
+      value: '2',
+      options: [
+        ['', 'Select...'],
+        ['1', 'One'],
+        ['2', 'Two'],
+      ],
+    });
   });
 
   it('keeps an unknown stored value visible only when asked', () => {
     expect(
-      render(
-        h(OptionSelect, { options, value: 'legacy', showUnknownValue: true }),
-      ),
-    ).toContain('<option value="legacy" selected="">legacy</option>');
-    expect(render(h(OptionSelect, { options, value: 'legacy' }))).not.toContain(
-      'legacy',
-    );
+      describeSelect({ options, value: 'legacy', showUnknownValue: true })
+        .options,
+    ).toContainEqual(['legacy', 'legacy']);
+    expect(
+      describeSelect({ options, value: 'legacy' }).options,
+    ).not.toContainEqual(['legacy', 'legacy']);
   });
 });
 
 describe('OptionSelect unknown values', () => {
   it('shows a stored 0 as an option instead of a stray text node', () => {
-    const html = render(
-      h(OptionSelect, { options, value: 0, showUnknownValue: true }),
-    );
-    expect(html).toContain('<option value="0" selected="">0</option>');
-    expect(html).not.toMatch(/<\/option>0/);
+    const select = describeSelect({
+      options,
+      value: 0,
+      showUnknownValue: true,
+    });
+    expect(select.value).toBe('0');
+    expect(select.options).toContainEqual(['0', '0']);
   });
 });
 
 describe('RepeatableGroupChildInput', () => {
   const dropdown = { id: 'color', type: 'dropdown', label: 'Color', options };
+  const childSelect = (
+    props: Parameters<typeof RepeatableGroupChildInput>[0],
+  ) =>
+    describeSelect(
+      (
+        RepeatableGroupChildInput(
+          props,
+        ) as React.ReactElement<OptionSelectProps>
+      ).props,
+    );
 
   it('hides a value missing from the options unless asked', () => {
     // Judges must pick a listed option; only score review keeps stale values.
     expect(
-      render(
-        h(RepeatableGroupChildInput, {
-          childField: dropdown,
-          value: 'stale',
-          onChange: () => {},
-          required: true,
-        }),
-      ),
-    ).not.toContain('stale');
+      childSelect({
+        childField: dropdown,
+        value: 'stale',
+        onChange: () => {},
+        required: true,
+      }).options,
+    ).not.toContainEqual(['stale', 'stale']);
     expect(
-      render(
-        h(RepeatableGroupChildInput, {
-          childField: dropdown,
-          value: 'stale',
-          showUnknownValue: true,
-        }),
-      ),
-    ).toContain('<option value="stale" selected="">stale</option>');
+      childSelect({
+        childField: dropdown,
+        value: 'stale',
+        showUnknownValue: true,
+      }).options,
+    ).toContainEqual(['stale', 'stale']);
   });
 
   it('gives checkboxes the repeatable-group sizing class', () => {

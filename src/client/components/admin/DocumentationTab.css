@@ -16,7 +16,7 @@
 .documentation-tab .bulk-preview {
   background: var(--bg-color);
   padding: 1rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-md);
 }
 
 .documentation-tab .bulk-preview h4,
@@ -97,11 +97,7 @@
 
 .documentation-section .doc-calculator-table .active-sort-col,
 .documentation-tab .doc-calculator-table .active-sort-col {
-  background-color: color-mix(
-    in srgb,
-    var(--primary-color) 14%,
-    var(--card-bg)
-  );
+  background-color: color-mix(in srgb, var(--primary-color) 6%, var(--card-bg));
 }
 
 .documentation-tab .doc-score-cell {
@@ -244,11 +240,7 @@
   tbody
   tr:hover
   .sticky-col.active-sort-col {
-  background-color: color-mix(
-    in srgb,
-    var(--primary-color) 14%,
-    var(--card-bg)
-  );
+  background-color: color-mix(in srgb, var(--primary-color) 6%, var(--card-bg));
 }
 
 @media (max-width: 768px) {
@@ -292,49 +284,6 @@
   .documentation-section-spectator .doc-overall-cell strong {
     font-size: 0.85rem;
   }
-}
-
-[data-theme='dark']
-  .documentation-section
-  .doc-calculator-table
-  .active-sort-col,
-[data-theme='dark'] .documentation-tab .doc-calculator-table .active-sort-col {
-  background-color: color-mix(
-    in srgb,
-    var(--primary-color) 20%,
-    var(--card-bg)
-  );
-}
-
-[data-theme='dark']
-  .documentation-section-spectator
-  .doc-calculator-table-spectator
-  tbody
-  tr:nth-child(even) {
-  background-color: color-mix(in srgb, var(--border-color) 34%, var(--card-bg));
-}
-
-[data-theme='dark']
-  .documentation-section-spectator
-  .doc-calculator-table-spectator
-  tbody
-  tr:hover {
-  background-color: color-mix(
-    in srgb,
-    var(--primary-color) 16%,
-    var(--card-bg)
-  );
-}
-
-[data-theme='dark']
-  .documentation-section-spectator
-  .doc-calculator-table-spectator
-  th.sticky-col,
-[data-theme='dark']
-  .documentation-section-spectator
-  .doc-calculator-table-spectator
-  td.sticky-col {
-  background-color: var(--card-bg);
 }
 
 .overall-section-spectator {
@@ -456,11 +405,7 @@
   tbody
   tr:hover
   .sticky-col.active-sort-col {
-  background-color: color-mix(
-    in srgb,
-    var(--primary-color) 14%,
-    var(--card-bg)
-  );
+  background-color: color-mix(in srgb, var(--primary-color) 6%, var(--card-bg));
 }
 
 @media (max-width: 768px) {
@@ -517,35 +462,4 @@
   .overall-section-spectator .overall-total-cell strong {
     font-size: 0.85rem;
   }
-}
-
-[data-theme='dark']
-  .overall-section-spectator
-  .overall-scores-table-spectator
-  tbody
-  tr:nth-child(even) {
-  background-color: color-mix(in srgb, var(--border-color) 34%, var(--card-bg));
-}
-
-[data-theme='dark']
-  .overall-section-spectator
-  .overall-scores-table-spectator
-  tbody
-  tr:hover {
-  background-color: color-mix(
-    in srgb,
-    var(--primary-color) 16%,
-    var(--card-bg)
-  );
-}
-
-[data-theme='dark']
-  .overall-section-spectator
-  .overall-scores-table-spectator
-  th.sticky-col,
-[data-theme='dark']
-  .overall-section-spectator
-  .overall-scores-table-spectator
-  td.sticky-col {
-  background-color: var(--card-bg);
 }

@@ -48,6 +48,9 @@ import '../pages/Scoresheet.css';
 import { JudgeChatProvider } from '../contexts/JudgeChatContext';
 import JudgeChatButton from './judgeChat/JudgeChatButton';
 import JudgeChatDrawer from './judgeChat/JudgeChatDrawer';
+import Select from './ui/Select';
+import { useScoresheetOpenedTiming } from '../hooks/useScoresheetOpenedTiming';
+import { useConfirm } from './ConfirmModal';
 
 interface ScoresheetFormProps {
   template: any;
@@ -153,6 +156,13 @@ export default function ScoresheetForm({ template }: ScoresheetFormProps) {
     type: 'success' | 'error';
   } | null>(null);
   const [showGameAreas, setShowGameAreas] = useState(false);
+
+  useScoresheetOpenedTiming({
+    eventId: schema.eventId ?? bracketSourceEventId,
+    gameQueueId: formData.game_queue_id,
+    bracketGameId: formData.bracket_game_id,
+    doubleSeedingMatchId: formData.double_seeding_match_id,
+  });
 
   const [queueItems, setQueueItems] = useState<
     Array<{
@@ -320,6 +330,15 @@ export default function ScoresheetForm({ template }: ScoresheetFormProps) {
     );
   };
 
+  const { confirm, ConfirmDialog } = useConfirm();
+  const notice = (message: string) =>
+    confirm({
+      title: 'Check the score sheet',
+      message,
+      confirmText: 'OK',
+      hideCancel: true,
+    });
+
   // Show notification and auto-dismiss
   const showNotification = (
     message: string,
@@ -342,11 +361,15 @@ export default function ScoresheetForm({ template }: ScoresheetFormProps) {
   };
 
   // Reset form to initial values
-  const handleReset = () => {
+  const handleReset = async () => {
     if (
-      window.confirm(
-        'Are you sure you want to reset all fields? This cannot be undone.',
-      )
+      await confirm({
+        title: 'Reset score sheet',
+        message:
+          'Are you sure you want to reset all fields? This cannot be undone.',
+        confirmText: 'Reset',
+        confirmStyle: 'danger',
+      })
     ) {
       setFormData(getInitialFormData());
       setTouchedFields({});
@@ -946,17 +969,17 @@ export default function ScoresheetForm({ template }: ScoresheetFormProps) {
 
     // Validate winner selection for head-to-head
     if (isHeadToHead && resultType !== 'disqualification' && !formData.winner) {
-      alert('Please select a winner before submitting.');
+      await notice('Please select a winner before submitting.');
       return;
     }
 
     if (isHeadToHead && resultType === 'disqualification') {
       if (!disqualifiedSide) {
-        alert('Please select the disqualified team before submitting.');
+        await notice('Please select the disqualified team before submitting.');
         return;
       }
       if (!resultNote.trim()) {
-        alert('Please enter the reason or rule reference for the DQ.');
+        await notice('Please enter the reason or rule reference for the DQ.');
         return;
       }
     }
@@ -969,19 +992,21 @@ export default function ScoresheetForm({ template }: ScoresheetFormProps) {
       schema.bracketSource?.type === 'db' &&
       formData.bracket_game_id == null
     ) {
-      alert('Please select a game before submitting.');
+      await notice('Please select a game before submitting.');
       return;
     }
 
     // Validate game_queue_id for queue-based seeding
     if (useQueueForSeeding && formData.game_queue_id == null) {
-      alert('Please select a team and round from the queue before submitting.');
+      await notice(
+        'Please select a team and round from the queue before submitting.',
+      );
       return;
     }
 
     // Validate match selection for double seeding
     if (useQueueForDoubleSeeding && formData.double_seeding_match_id == null) {
-      alert('Please select a match from the queue before submitting.');
+      await notice('Please select a match from the queue before submitting.');
       return;
     }
 
@@ -993,23 +1018,33 @@ export default function ScoresheetForm({ template }: ScoresheetFormProps) {
       ({ initials }) => !isValidTeamInitials(initials),
     );
     if (missingInitials) {
-      alert(
+      await notice(
         `${getInitialsTeamName(missingInitials.side)} must initial the score sheet (${TEAM_INITIALS_FORMAT_HINT}) before you submit.`,
       );
-      document
-        .getElementById(teamInitialsInputId(missingInitials.side))
-        ?.focus();
+      // The closing dialog hands focus back to the submit button first.
+      requestAnimationFrame(() =>
+        document
+          .getElementById(teamInitialsInputId(missingInitials.side))
+          ?.focus(),
+      );
       return;
     }
 
     if (
       isHeadToHead &&
       resultType !== 'standard' &&
-      !window.confirm(
-        resultType === 'no_contest'
-          ? 'Submit this match as a no contest? The scoresheet will be kept privately, but no numeric score will be published.'
-          : 'Submit this match as a disqualification? The scoresheet and private DQ reason will be retained, but no numeric score will be published.',
-      )
+      !(await confirm({
+        title:
+          resultType === 'no_contest'
+            ? 'Submit as no contest'
+            : 'Submit as disqualification',
+        message:
+          resultType === 'no_contest'
+            ? 'Submit this match as a no contest? The scoresheet will be kept privately, but no numeric score will be published.'
+            : 'Submit this match as a disqualification? The scoresheet and private DQ reason will be retained, but no numeric score will be published.',
+        confirmText: 'Submit',
+        confirmStyle: 'warning',
+      }))
     ) {
       return;
     }
@@ -1198,7 +1233,7 @@ export default function ScoresheetForm({ template }: ScoresheetFormProps) {
       });
       disqualifiedTeamId = disqualifiedTeam?.id;
       if (disqualifiedTeamId == null) {
-        alert('Could not resolve the disqualified team. Please reload.');
+        await notice('Could not resolve the disqualified team. Please reload.');
         return;
       }
     }
@@ -1672,7 +1707,7 @@ export default function ScoresheetForm({ template }: ScoresheetFormProps) {
       });
 
       return (
-        <select
+        <Select
           className="score-input"
           value={
             isEventScopedBracket
@@ -1702,7 +1737,7 @@ export default function ScoresheetForm({ template }: ScoresheetFormProps) {
               );
             })
           )}
-        </select>
+        </Select>
       );
     }
 
@@ -1834,6 +1869,7 @@ export default function ScoresheetForm({ template }: ScoresheetFormProps) {
 
   const formContent = (
     <>
+      {ConfirmDialog}
       {/* Notification overlay */}
       {notification && (
         <div className={`notification-overlay ${notification.type}`}>
@@ -1982,7 +2018,7 @@ export default function ScoresheetForm({ template }: ScoresheetFormProps) {
         {useQueueForSeeding && (
           <div className="score-field" style={{ marginBottom: '1rem' }}>
             <label className="score-label">Select from Queue</label>
-            <select
+            <Select
               className="score-input"
               value={formData.game_queue_id ?? ''}
               onChange={(e) => handleQueueSelect(e.target.value)}
@@ -2002,7 +2038,7 @@ export default function ScoresheetForm({ template }: ScoresheetFormProps) {
                   </option>
                 ))
               )}
-            </select>
+            </Select>
             {formData.game_queue_id && (
               <div
                 style={{
@@ -2021,7 +2057,7 @@ export default function ScoresheetForm({ template }: ScoresheetFormProps) {
         {useQueueForDoubleSeeding && (
           <div className="score-field" style={{ marginBottom: '1rem' }}>
             <label className="score-label">Select Match from Queue</label>
-            <select
+            <Select
               className="score-input"
               value={formData.game_queue_id ?? ''}
               onChange={(e) => handleDoubleSeedingQueueSelect(e.target.value)}
@@ -2040,7 +2076,7 @@ export default function ScoresheetForm({ template }: ScoresheetFormProps) {
                   </option>
                 ))
               )}
-            </select>
+            </Select>
             {formData.double_seeding_match_id && (
               <div
                 style={{

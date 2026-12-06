@@ -2,6 +2,7 @@ import { BracketDetail, BracketSide } from '../../types/brackets';
 import { getBracketWinner } from './bracketUtils';
 import BracketLikeView from './BracketLikeView';
 import './BracketDisplay.css';
+import { TrophyIcon } from '../icons';
 
 interface BracketViewProps {
   bracketDetail: BracketDetail;
@@ -24,7 +25,7 @@ export default function BracketView({
       {winner && (
         <div className="bracket-winner-banner bracket-winner-bracket-view">
           <span className="bracket-winner-trophy" aria-hidden>
-            🏆
+            <TrophyIcon weight="duotone" />
           </span>
           <span className="bracket-winner-label">Champion</span>
           <span className="bracket-winner-team">

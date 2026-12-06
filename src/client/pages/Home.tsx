@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import Navbar from '../components/Navbar';
+import Arc, { Kicker } from '../components/Arc';
+import { BinocularsIcon } from '../components/icons';
 import './Home.css';
 
 export default function Home() {
@@ -25,28 +27,33 @@ export default function Home() {
   return (
     <div className="app">
       <Navbar />
-      <main className="container">
-        <div className="hero">
-          <h2>Welcome to Colosseum</h2>
-          <p>A powerful tournament scoring and management platform</p>
-        </div>
+      <main className="home">
+        <section className="hero on-navy texture-dots">
+          <Arc className="hero-arc" />
+          <div className="hero-inner">
+            <Kicker>Tournament scoring</Kicker>
+            <h2 className="headline with-stop">Welcome to Colosseum</h2>
+            <p>
+              Score sheets, seeding, brackets and live results for robotics
+              tournaments.
+            </p>
+          </div>
+        </section>
 
         <div className="role-selection">
           <Link to="/judge" className="role-card role-card-clickable">
             <div className="role-icon">
-              <img src="/images/botguy-red-trans-small.png" alt="Judge Icon" />
+              <img src="/images/botguy-red-trans-small.png" alt="" />
             </div>
+            <span className="role-kicker">At the table</span>
             <h3>Judge / Scorer</h3>
-            <p>
-              Access scoresheets to evaluate and score participants in
-              competitions or events.
-            </p>
+            <p>Open a score sheet with your access code and score a run.</p>
             <ul className="role-features">
-              <li>✓ Fill out digital scoresheets</li>
-              <li>✓ Submit scores to the tournament database</li>
-              <li>✓ Multiple scoresheet templates</li>
-              <li>✓ Real-time scoring</li>
+              <li>Digital score sheets with live totals</li>
+              <li>Teams are called up from the queue</li>
+              <li>Scores go straight to the tournament</li>
             </ul>
+            <span className="role-cta">Open score sheets</span>
           </Link>
 
           {/* Logged-out admins go through the server's OAuth route, so that
@@ -57,36 +64,34 @@ export default function Home() {
             className="role-card role-card-clickable"
           >
             <div className="role-icon">
-              <img src="/images/KIPR-Logo-bk-tiny.jpg" alt="Admin Icon" />
+              <img src="/images/KIPR-Logo-bk-tiny.jpg" alt="" />
             </div>
+            <span className="role-kicker">Behind the desk</span>
             <h3>Administrator</h3>
-            <p>
-              Manage events, create score sheet templates, and configure
-              tournaments.
-            </p>
+            <p>Set up events and run the tournament from check-in to awards.</p>
             <ul className="role-features">
-              <li>✓ Create and manage events</li>
-              <li>✓ Create custom score sheets</li>
-              <li>✓ Review and accept submissions</li>
-              <li>✓ Run brackets and seeding</li>
+              <li>Events, teams and score sheet templates</li>
+              <li>Review and accept submitted scores</li>
+              <li>Seeding, brackets and the game queue</li>
             </ul>
+            <span className="role-cta">
+              {user ? 'Open admin' : 'Sign in with Google'}
+            </span>
           </Link>
 
           <Link to="/spectator" className="role-card role-card-clickable">
-            <div className="role-icon role-icon-text">
-              <span>📊</span>
+            <div className="role-icon role-icon-glyph">
+              <BinocularsIcon weight="duotone" aria-hidden="true" />
             </div>
+            <span className="role-kicker">In the stands</span>
             <h3>Spectator</h3>
-            <p>
-              Follow along with live seeding scores, rankings, and bracket
-              results for active events.
-            </p>
+            <p>Follow seeding scores, rankings and brackets as they happen.</p>
             <ul className="role-features">
-              <li>✓ View seeding scores and rankings</li>
-              <li>✓ Follow bracket progress</li>
-              <li>✓ No login required</li>
-              <li>✓ Real-time updates</li>
+              <li>Seeding scores and rankings</li>
+              <li>Bracket progress, game by game</li>
+              <li>No login required</li>
             </ul>
+            <span className="role-cta">View events</span>
           </Link>
         </div>
       </main>

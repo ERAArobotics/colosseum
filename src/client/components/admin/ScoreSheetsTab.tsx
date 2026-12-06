@@ -10,6 +10,7 @@ import { useToast } from '../Toast';
 import { useEvent } from '../../contexts/EventContext';
 import { formatDate } from '../../utils/dateUtils';
 import { apiFetch } from '../../utils/api';
+import ActionMenu from '../ActionMenu';
 
 interface ScoreSheet {
   id: number;
@@ -246,7 +247,7 @@ export default function ScoreSheetsTab() {
       renderCell: (s) => (
         <>
           <button
-            className="btn btn-primary"
+            className="btn btn-secondary"
             onClick={() => handlePreview(s.id)}
           >
             Preview
@@ -258,13 +259,18 @@ export default function ScoreSheetsTab() {
           >
             Edit
           </button>
-          <button
-            className="btn btn-danger"
-            onClick={() => handleDeleteScoreSheet(s.id)}
-            style={{ marginLeft: '0.5rem' }}
-          >
-            Delete
-          </button>
+          <span style={{ marginLeft: '0.5rem' }}>
+            <ActionMenu
+              label={`More actions for ${s.name}`}
+              items={[
+                {
+                  label: 'Delete',
+                  danger: true,
+                  onSelect: () => handleDeleteScoreSheet(s.id),
+                },
+              ]}
+            />
+          </span>
         </>
       ),
     },
@@ -272,8 +278,6 @@ export default function ScoreSheetsTab() {
 
   return (
     <div>
-      <h2>Score Sheets</h2>
-
       {/* Field Templates Section */}
       <div className="card" style={{ marginBottom: '2rem' }}>
         <h3>Scoring Field Templates</h3>

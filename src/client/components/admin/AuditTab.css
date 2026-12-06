@@ -13,6 +13,7 @@
 }
 
 .audit-controls-left {
+  flex: 1;
   display: flex;
   gap: 0.5rem;
   flex-wrap: wrap;
@@ -20,6 +21,8 @@
 }
 
 .audit-filter-input {
+  flex: 0 1 220px;
+  width: auto;
   min-width: 140px;
 }
 
@@ -34,8 +37,12 @@
 .audit-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
-  table-layout: fixed;
+  font-size: 0.8125rem;
+}
+
+.audit-table td:first-child,
+.audit-table td:nth-child(5) {
+  white-space: nowrap;
 }
 
 .audit-table th,
@@ -56,10 +63,10 @@
 }
 
 .audit-value-cell {
-  max-width: 200px;
+  max-width: 9rem;
   overflow: hidden;
-  font-family: var(--mono-font, monospace);
-  font-size: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
 }
 
 .audit-value-text {
@@ -75,7 +82,7 @@
 .audit-table th:nth-child(7),
 .audit-table td:nth-child(7) {
   width: 12%;
-  max-width: 200px;
+  max-width: 9rem;
 }
 
 .audit-view-btn,
@@ -105,7 +112,7 @@
   margin: 1rem 0 0 0;
   padding: 1rem;
   background: var(--bg-color);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-md);
   overflow-x: auto;
   font-family: var(--mono-font, monospace);
   font-size: 0.85rem;
@@ -129,7 +136,7 @@
   margin: 1rem 0 0 0;
   padding: 1rem;
   background: var(--bg-color);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-md);
   overflow-x: auto;
   font-family: var(--mono-font, monospace);
   font-size: 0.85rem;
@@ -140,12 +147,12 @@
 }
 
 .audit-diff-added {
-  background-color: rgba(34, 197, 94, 0.2);
+  background-color: color-mix(in srgb, var(--success-solid) 20%, transparent);
   display: inline;
 }
 
 .audit-diff-removed {
-  background-color: rgba(239, 68, 68, 0.2);
+  background-color: color-mix(in srgb, var(--danger-solid) 20%, transparent);
   text-decoration: line-through;
   display: inline;
 }

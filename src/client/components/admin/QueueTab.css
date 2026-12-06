@@ -30,29 +30,8 @@
 }
 
 .queue-row--rest-warning {
-  background-color: hsl(38 76% 94%);
+  background-color: hsl(38 76% 97%);
   box-shadow: inset 4px 0 0 hsl(38 88% 48%);
-}
-
-[data-theme='dark'] .queue-row--called {
-  background-color: hsl(0 32% 21%);
-}
-
-[data-theme='dark'] .queue-row--arrived {
-  background-color: hsl(225 32% 21%);
-}
-
-[data-theme='dark'] .queue-row--on-table {
-  background-color: hsl(48 34% 20%);
-}
-
-[data-theme='dark'] .queue-row--scored {
-  background-color: hsl(142 30% 20%);
-}
-
-[data-theme='dark'] .queue-row--rest-warning {
-  background-color: hsl(38 34% 20%);
-  box-shadow: inset 4px 0 0 hsl(38 82% 58%);
 }
 
 /* Controls section */
@@ -104,38 +83,39 @@
 }
 
 .status-filter-pill {
-  padding: 0.25rem 0.75rem;
-  border-radius: 9999px;
-  font-size: 0.8rem;
-  font-weight: 500;
+  height: 30px;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: pointer;
-  border: 1px solid var(--border-color);
-  background-color: var(--card-bg);
-  color: var(--text-color);
-  transition: all 0.2s;
+  border: 1px solid var(--border-strong);
+  background-color: transparent;
+  color: var(--text-muted);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
 .status-filter-pill:hover {
-  background-color: var(--hover-bg);
+  color: var(--text-heading);
+  border-color: var(--text-faint);
 }
 
 .status-filter-pill.active {
-  border-color: transparent;
-  color: white;
-}
-
-/* Use specific colors for active states matching badges but solid */
-.status-filter-pill.active {
-  background-color: var(
-    --primary-color
-  ); /* Uniform color for all active pills */
+  border-color: color-mix(in srgb, var(--edition) 50%, transparent);
+  background-color: var(--accent-tint);
+  color: var(--accent-text);
 }
 
 /* Queue status badges */
 .queue-status-badge {
   display: inline-block;
   padding: 0.25rem 0.5rem;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: capitalize;
@@ -166,54 +146,29 @@
   color: hsl(142 68% 28%);
 }
 
-[data-theme='dark'] .queue-status-queued {
-  background-color: hsl(210 48% 32%);
-  color: hsl(210 90% 86%);
-}
-
-[data-theme='dark'] .queue-status-called {
-  background-color: hsl(0 48% 34%);
-  color: hsl(0 88% 86%);
-}
-
-[data-theme='dark'] .queue-status-arrived {
-  background-color: hsl(225 48% 34%);
-  color: hsl(225 88% 88%);
-}
-
-[data-theme='dark'] .queue-status-on-table {
-  background-color: hsl(48 48% 32%);
-  color: hsl(48 90% 84%);
-}
-
-[data-theme='dark'] .queue-status-scored {
-  background-color: hsl(142 42% 32%);
-  color: hsl(142 85% 82%);
-}
-
 /* Queue type badges */
 .queue-type-badge {
   display: inline-block;
   padding: 0.2rem 0.5rem;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   font-size: 0.7rem;
   font-weight: 600;
   text-transform: uppercase;
 }
 
 .queue-type-seeding {
-  background: var(--primary-bg, rgba(59, 130, 246, 0.1));
-  color: var(--primary-color, #3b82f6);
+  background: var(--primary-bg);
+  color: var(--primary-color);
 }
 
 .queue-type-bracket {
-  background: var(--warning-bg, rgba(234, 179, 8, 0.1));
-  color: var(--warning-color, #ca8a04);
+  background: var(--warning-bg);
+  color: var(--warning-color);
 }
 
 .queue-type-double-seeding {
-  background: var(--success-bg, rgba(34, 197, 94, 0.1));
-  color: var(--success-color, #16a34a);
+  background: var(--success-bg);
+  color: var(--success-color);
 }
 
 /* Queue actions */
@@ -222,12 +177,6 @@
   gap: 0.25rem;
   flex-wrap: wrap;
   align-items: flex-start;
-}
-
-.queue-actions .btn {
-  padding: 0.25rem 0.5rem;
-  font-size: 0.8rem;
-  height: auto;
 }
 
 .queue-status-content {
@@ -291,21 +240,6 @@
   opacity: 0.65;
 }
 
-[data-theme='dark'] .queue-presence-waiting {
-  color: hsl(0 84% 78%);
-}
-
-[data-theme='dark'] .queue-actions .queue-presence-control {
-  border-color: hsl(210 16% 48%);
-  background-color: hsl(215 22% 22%);
-}
-
-[data-theme='dark'] .queue-actions .queue-presence-control--confirmed {
-  border-color: hsl(142 52% 46%);
-  background-color: hsl(142 48% 31%);
-  color: hsl(142 82% 92%);
-}
-
 /* Position column */
 .queue-position {
   font-weight: 700;
@@ -340,7 +274,7 @@
 .queue-rest-chip {
   display: inline-flex;
   align-items: center;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   padding: 0.2rem 0.5rem;
   font-size: 0.75rem;
   font-weight: 700;
@@ -359,18 +293,6 @@
   color: hsl(0 72% 26%);
   border: 1px solid hsl(0 70% 56%);
   text-transform: uppercase;
-}
-
-[data-theme='dark'] .queue-rest-chip--resting {
-  background-color: hsl(38 48% 30%);
-  color: hsl(38 92% 86%);
-  border-color: hsl(38 62% 48%);
-}
-
-[data-theme='dark'] .queue-rest-chip--busy {
-  background-color: hsl(0 48% 32%);
-  color: hsl(0 90% 88%);
-  border-color: hsl(0 64% 54%);
 }
 
 .queue-called-at {
@@ -418,4 +340,8 @@
   .queue-actions .queue-presence-control {
     width: 100%;
   }
+}
+
+.ui-select:has(.queue-filter) {
+  max-width: 16rem;
 }

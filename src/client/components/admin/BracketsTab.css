@@ -38,7 +38,7 @@
 }
 
 .bracket-create-teams-table tr.bracket-create-overlap {
-  background: var(--danger-bg, rgba(239, 68, 68, 0.08));
+  background: var(--danger-bg);
 }
 
 .bracket-create-assigned {

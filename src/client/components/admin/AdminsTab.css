@@ -33,7 +33,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #f59e0b;
+  color: var(--warning-solid);
   font-weight: 600;
 }
 
@@ -50,14 +50,14 @@
 }
 
 .status-dot.active {
-  background-color: var(--success-color);
-  box-shadow: 0 0 8px var(--success-color);
+  background-color: var(--success-solid);
+  box-shadow: 0 0 8px var(--success-solid);
   animation: pulse 2s ease-in-out infinite;
 }
 
 .status-dot.recent {
-  background-color: #f59e0b;
-  box-shadow: 0 0 6px rgba(245, 158, 11, 0.5);
+  background-color: var(--warning-solid);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--warning-solid) 50%, transparent);
 }
 
 .status-dot.inactive {
@@ -90,7 +90,7 @@
   padding: 1rem 1.25rem;
   background-color: var(--card-bg);
   border: 1px solid var(--border-color);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-md);
   transition: all 0.2s;
 }
 
@@ -99,7 +99,7 @@
 }
 
 .admin-card.recent {
-  border-left: 3px solid #f59e0b;
+  border-left: 3px solid var(--warning-solid);
 }
 
 .admin-card.inactive {
@@ -107,7 +107,6 @@
 }
 
 .admin-card:hover {
-  box-shadow: var(--shadow);
 }
 
 .admin-status {
@@ -159,7 +158,7 @@
 }
 
 .activity-label.recent {
-  color: #f59e0b;
+  color: var(--warning-solid);
 }
 
 .activity-label.inactive {
@@ -195,13 +194,9 @@
 .error-message {
   color: var(--danger-color);
   padding: 1rem;
-  background-color: #fee2e2;
-  border-radius: 0.5rem;
+  background-color: var(--danger-bg);
+  border-radius: var(--radius-md);
   margin-bottom: 1rem;
-}
-
-[data-theme='dark'] .error-message {
-  background-color: #7f1d1d;
 }
 
 /* Mobile Responsive */

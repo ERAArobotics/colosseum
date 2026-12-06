@@ -116,7 +116,7 @@ export default function FieldTemplateModal({
   return (
     <Modal onClose={onClose}>
       <h3>{templateId ? 'Edit Field Template' : 'Create Field Template'}</h3>
-      <p style={{ color: 'var(--secondary-color)', marginBottom: '1.5rem' }}>
+      <p className="modal-lead">
         Field templates are reusable scoring field patterns that work for both
         seeding and DE score sheets.
       </p>

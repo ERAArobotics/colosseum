@@ -55,9 +55,7 @@ export default function AccessCodeModal({
   return (
     <Modal onClose={onClose} style={{ maxWidth: '450px' }}>
       <h3>Enter Access Code</h3>
-      <p style={{ color: 'var(--secondary-color)', marginBottom: '1.5rem' }}>
-        Template: {templateName}
-      </p>
+      <p className="modal-lead">Template: {templateName}</p>
       <form onSubmit={handleSubmit}>
         <div className="form-group">
           <label>Access Code:</label>
@@ -77,13 +75,7 @@ export default function AccessCodeModal({
             {error}
           </div>
         )}
-        <div
-          style={{
-            display: 'flex',
-            gap: '0.5rem',
-            justifyContent: 'flex-end',
-          }}
-        >
+        <div className="modal-actions">
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Cancel
           </button>
