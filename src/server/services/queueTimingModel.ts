@@ -180,6 +180,13 @@ export function analyzeTimingEvents(
       // assignment was removed, not "unknown".
       state.table = event.table_number;
       if (state.interval) state.interval.table = event.table_number;
+      // A recall re-stamps called_at on a match already called: it is a
+      // fresh call, for durations, activity and staleness alike.
+      if (event.kind === 'queue_recalled') {
+        lastActivityAt = Math.max(lastActivityAt ?? at, at);
+        if (state.stamps.called != null) state.stamps.called = at;
+        if (state.interval) state.interval.start = at;
+      }
       continue;
     }
     if (event.kind !== 'queue_added' && event.kind !== 'queue_status') continue;
@@ -432,11 +439,14 @@ export interface ActiveQueueItem {
   queueType: TimingQueueType;
   /** Epoch ms the match entered the pipeline. */
   startedAt: number;
+  /** Teams playing it: none of them can be called elsewhere meanwhile. */
+  teamIds?: readonly number[];
 }
 
 export interface QueuedQueueItem {
   id: number;
   queueType: TimingQueueType;
+  teamIds?: readonly number[];
 }
 
 export interface ItemEstimate {
@@ -458,24 +468,34 @@ type CycleBound = 'mid' | 'low' | 'high';
 /**
  * Walk the queue through `parallelism` slots: every active match frees its
  * slot one cycle after it started, and each queued match is called when the
- * earliest slot frees, holding it for one cycle in turn.
+ * earliest slot frees and none of its teams is still playing, holding the
+ * slot and its teams for one cycle in turn. `busy` lists the matches whose
+ * teams are out, also when they hold no slot in the model.
  */
 function simulateCalls(
   queued: readonly QueuedQueueItem[],
   active: readonly ActiveQueueItem[],
+  busy: readonly ActiveQueueItem[],
   parallelism: number,
   cycleMs: (type: TimingQueueType) => number,
   now: number,
 ): number[] {
-  let slots = active
-    .map((item) => {
-      const cycle = cycleMs(item.queueType);
-      return Math.max(
-        item.startedAt + cycle,
-        now + cycle * OVERDUE_REMAINING_FACTOR,
-      );
-    })
-    .sort((a, b) => a - b);
+  const endOf = (item: ActiveQueueItem) => {
+    const cycle = cycleMs(item.queueType);
+    return Math.max(
+      item.startedAt + cycle,
+      now + cycle * OVERDUE_REMAINING_FACTOR,
+    );
+  };
+  const teamFreeAt = new Map<number, number>();
+  for (const item of busy) {
+    const end = endOf(item);
+    for (const team of item.teamIds ?? []) {
+      teamFreeAt.set(team, Math.max(teamFreeAt.get(team) ?? now, end));
+    }
+  }
+
+  let slots = active.map(endOf).sort((a, b) => a - b);
   // More matches are out than the pipeline normally holds: the earliest
   // completions only bring it back to normal and free no slot.
   if (slots.length > parallelism) {
@@ -484,8 +504,19 @@ function simulateCalls(
   while (slots.length < parallelism) slots.unshift(now);
 
   return queued.map((item) => {
-    const calledAt = slots.shift()!;
+    const teams = item.teamIds ?? [];
+    const teamsReady = Math.max(
+      now,
+      ...teams.map((team) => teamFreeAt.get(team) ?? now),
+    );
+    // Waiting for its teams, a match takes the last slot free by then and
+    // leaves the earlier ones to the matches behind it.
+    let slotIndex = slots.length - 1;
+    while (slotIndex > 0 && slots[slotIndex] > teamsReady) slotIndex--;
+    const [slotAt] = slots.splice(slotIndex, 1);
+    const calledAt = Math.max(slotAt, teamsReady);
     const freeAt = calledAt + cycleMs(item.queueType);
+    for (const team of teams) teamFreeAt.set(team, freeAt);
     const insertAt = slots.findIndex((slot) => slot > freeAt);
     slots.splice(insertAt === -1 ? slots.length : insertAt, 0, freeAt);
     return calledAt;
@@ -575,6 +606,7 @@ export function planEstimates({
     simulateCalls(
       queued,
       occupying,
+      liveActive,
       parallelism,
       (type) => byType[type][bound] * 1000,
       now,

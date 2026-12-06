@@ -394,6 +394,34 @@ describe('Timing capture and estimates', () => {
       ]);
     });
 
+    it('attributes a revert to the admin who made it', async () => {
+      const event = await seedEvent(db);
+      const template = await seedScoresheetTemplate(db);
+      const submission = await seedScoreSubmission(db, {
+        template_id: template.id,
+        score_data: '{}',
+        event_id: event.id,
+        score_type: 'seeding',
+      });
+      await db.run(
+        `UPDATE score_submissions SET status = 'accepted', reviewed_by = ? WHERE id = ?`,
+        [adminId, submission.id],
+      );
+
+      const res = await http.post(
+        `${baseUrl}/scores/${submission.id}/revert`,
+        {},
+      );
+      expect(res.status).toBe(200);
+
+      const rows = await timingRows(db, 'score_');
+      expect(rows[rows.length - 1]).toMatchObject({
+        kind: 'score_reverted',
+        actor_user_id: adminId,
+        source: 'admin',
+      });
+    });
+
     it('attributes a deletion to the deleting admin, not the reviewer', async () => {
       const event = await seedEvent(db);
       const template = await seedScoresheetTemplate(db);
@@ -488,6 +516,36 @@ describe('Timing capture and estimates', () => {
         seeding_team_id: team.id,
         seeding_round: 1,
       });
+    });
+
+    it('keeps the submission a cleared seeding score came from', async () => {
+      const event = await seedEvent(db);
+      const team = await seedTeam(db, { event_id: event.id, team_number: 1 });
+      const template = await seedScoresheetTemplate(db);
+      const submission = await seedScoreSubmission(db, {
+        template_id: template.id,
+        score_data: '{}',
+        event_id: event.id,
+        score_type: 'seeding',
+      });
+      const row = await seedSeedingScore(db, {
+        team_id: team.id,
+        round_number: 1,
+      });
+      await db.run(
+        'UPDATE seeding_scores SET score = 100, score_submission_id = ? WHERE id = ?',
+        [submission.id, row.id],
+      );
+      // A BEFORE trigger clears score_submission_id along with the score.
+      await db.run('UPDATE seeding_scores SET score = NULL WHERE id = ?', [
+        row.id,
+      ]);
+
+      const rows = await timingRows(db, 'seeding_score_');
+      expect(rows.map((r) => [r.kind, r.score_submission_id])).toEqual([
+        ['seeding_score_recorded', submission.id],
+        ['seeding_score_cleared', submission.id],
+      ]);
     });
   });
 

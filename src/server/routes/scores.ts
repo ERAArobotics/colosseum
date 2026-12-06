@@ -680,11 +680,13 @@ router.post(
 
       if (!seedingScoreId) {
         // No linked seeding score, just reset submission status
-        await db.run(
-          `UPDATE score_submissions 
+        await withTimingActor(db, timingActorFromRequest(req), (tx) =>
+          tx.run(
+            `UPDATE score_submissions 
            SET status = 'pending', reviewed_by = NULL, reviewed_at = NULL
            WHERE id = ?`,
-          [id],
+            [id],
+          ),
         );
         const scoreData = JSON.parse(score.score_data);
         const teamId = scoreData.team_id?.value;
@@ -732,7 +734,7 @@ router.post(
       );
 
       // Clear the seeding score and reset submission
-      await db.transaction(async (tx) => {
+      await withTimingActor(db, timingActorFromRequest(req), async (tx) => {
         await tx.run('DELETE FROM seeding_scores WHERE id = ?', [
           seedingScoreId,
         ]);
@@ -787,11 +789,13 @@ router.post(
 
       if (!bracketGameId) {
         // No linked bracket game, just reset submission status
-        await db.run(
-          `UPDATE score_submissions 
+        await withTimingActor(db, timingActorFromRequest(req), (tx) =>
+          tx.run(
+            `UPDATE score_submissions 
            SET status = 'pending', reviewed_by = NULL, reviewed_at = NULL
            WHERE id = ?`,
-          [id],
+            [id],
+          ),
         );
         const updatedScore = await db.get(
           'SELECT * FROM score_submissions WHERE id = ?',
@@ -818,11 +822,13 @@ router.post(
 
       if (!game.winner_id) {
         // Game has no winner, just reset submission
-        await db.run(
-          `UPDATE score_submissions 
+        await withTimingActor(db, timingActorFromRequest(req), (tx) =>
+          tx.run(
+            `UPDATE score_submissions 
            SET status = 'pending', reviewed_by = NULL, reviewed_at = NULL
            WHERE id = ?`,
-          [id],
+            [id],
+          ),
         );
         await updateBracketQueueItem(db, score.event_id, bracketGameId, false);
         const updatedScore = await db.get(
@@ -868,7 +874,7 @@ router.post(
       const winnerId = game.winner_id;
       const loserId = game.loser_id;
 
-      await db.transaction(async (tx) => {
+      await withTimingActor(db, timingActorFromRequest(req), async (tx) => {
         await tx.run(
           `UPDATE bracket_games SET
             winner_id = NULL,
@@ -969,11 +975,13 @@ router.post(
 
       if (!matchId) {
         // No linked match, just reset submission status
-        await db.run(
-          `UPDATE score_submissions 
+        await withTimingActor(db, timingActorFromRequest(req), (tx) =>
+          tx.run(
+            `UPDATE score_submissions 
            SET status = 'pending', reviewed_by = NULL, reviewed_at = NULL
            WHERE id = ?`,
-          [id],
+            [id],
+          ),
         );
         const updatedScore = await db.get(
           'SELECT * FROM score_submissions WHERE id = ?',
@@ -1009,7 +1017,7 @@ router.post(
         [id],
       );
 
-      await db.transaction(async (tx) => {
+      await withTimingActor(db, timingActorFromRequest(req), async (tx) => {
         await tx.run(
           'DELETE FROM double_seeding_scores WHERE score_submission_id = ?',
           [id],
@@ -1175,11 +1183,13 @@ router.post(
       return res.status(404).json({ error: 'Score not found' });
     }
 
-    await db.run(
-      `UPDATE score_submissions 
+    await withTimingActor(db, timingActorFromRequest(req), (tx) =>
+      tx.run(
+        `UPDATE score_submissions 
      SET status = 'pending', reviewed_by = NULL, reviewed_at = NULL
      WHERE id = ?`,
-      [id],
+        [id],
+      ),
     );
 
     const updatedScore = await db.get(

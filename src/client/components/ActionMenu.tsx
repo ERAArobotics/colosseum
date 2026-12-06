@@ -92,6 +92,13 @@ export default function ActionMenu({
       triggerRef.current?.focus();
       return;
     }
+    if (e.key === 'Tab') {
+      // The menu lives at the end of <body>: hand focus back to the trigger
+      // and let this Tab move on from there, in the row's own order.
+      setOpen(false);
+      triggerRef.current?.focus();
+      return;
+    }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     e.preventDefault();
     const enabled = Array.from(
@@ -132,12 +139,23 @@ export default function ActionMenu({
             className="action-menu"
             style={{ top: position.top, left: position.left }}
             onKeyDown={handleMenuKeyDown}
+            onBlur={(e) => {
+              const next = e.relatedTarget as Node | null;
+              if (
+                next &&
+                !menuRef.current?.contains(next) &&
+                !triggerRef.current?.contains(next)
+              ) {
+                setOpen(false);
+              }
+            }}
           >
             {items.map((item) => (
               <button
                 key={item.label}
                 type="button"
                 role="menuitem"
+                tabIndex={-1}
                 className={
                   item.danger
                     ? 'action-menu-item action-menu-item--danger'

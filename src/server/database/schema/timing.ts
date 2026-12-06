@@ -287,6 +287,7 @@ export const timingSchema: SchemaModule = {
         v_event_id INTEGER;
         v_old_score INTEGER;
         v_new_score INTEGER;
+        v_submission_id INTEGER;
       BEGIN
         IF TG_OP = 'DELETE' THEN
           score_row := OLD;
@@ -298,6 +299,12 @@ export const timingSchema: SchemaModule = {
           score_row := NEW;
           v_old_score := OLD.score;
           v_new_score := NEW.score;
+        END IF;
+        -- Clearing a score also clears score_submission_id (BEFORE trigger),
+        -- but the log should name the submission whose result went away.
+        v_submission_id := score_row.score_submission_id;
+        IF TG_OP = 'UPDATE' THEN
+          v_submission_id := COALESCE(NEW.score_submission_id, OLD.score_submission_id);
         END IF;
         IF v_old_score IS NOT DISTINCT FROM v_new_score THEN
           RETURN score_row;
@@ -320,7 +327,7 @@ export const timingSchema: SchemaModule = {
             ELSE 'seeding_score_recorded'
           END,
           'seeding', score_row.team_id, score_row.round_number,
-          score_row.score_submission_id, ${ACTOR_SQL}, ${SOURCE_SQL}
+          v_submission_id, ${ACTOR_SQL}, ${SOURCE_SQL}
         );
         RETURN score_row;
       END;

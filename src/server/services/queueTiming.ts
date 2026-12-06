@@ -174,8 +174,9 @@ function queuePlanInput(
   const queued: QueuedQueueItem[] = [];
   const active: ActiveQueueItem[] = [];
   for (const row of rows) {
+    const teamIds = queueItemTeams(row).map((team) => team.id);
     if (row.status === 'queued') {
-      queued.push({ id: row.id, queueType: row.queue_type });
+      queued.push({ id: row.id, queueType: row.queue_type, teamIds });
       continue;
     }
     const key = subjectKey(row);
@@ -184,7 +185,7 @@ function queuePlanInput(
       row.called_at?.getTime() ??
       row.updated_at?.getTime() ??
       now;
-    active.push({ queueType: row.queue_type, startedAt });
+    active.push({ queueType: row.queue_type, startedAt, teamIds });
   }
   return { queued, active };
 }

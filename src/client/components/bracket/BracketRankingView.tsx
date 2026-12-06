@@ -50,6 +50,12 @@ const SORT_FIELDS = [
 type SortField = (typeof SORT_FIELDS)[number];
 
 function placeOf(entry: BracketEntryWithRank): number | null {
+  // The server stores ranks after the first completed final, but if the
+  // redemption team wins it a reset final follows: a team the live standings
+  // still count as playing has no place yet.
+  if (entry.live_state === 'winners' || entry.live_state === 'redemption') {
+    return null;
+  }
   return entry.final_rank ?? entry.live_rank ?? null;
 }
 
@@ -406,7 +412,7 @@ export default function BracketRankingView(props: BracketRankingViewProps) {
         mobileLayout={placesOnly ? 'stack' : undefined}
         rowClassName={(entry) =>
           [
-            getRankRowClass(entry.final_rank),
+            getRankRowClass(placeOf(entry)),
             entry.live_state === 'eliminated' && isLive
               ? 'ranking-row-eliminated'
               : '',

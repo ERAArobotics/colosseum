@@ -213,6 +213,33 @@ describe('analyzeTimingEvents', () => {
     expect(intervals).toEqual([]);
   });
 
+  it('treats a recall as a fresh call', () => {
+    const analysis = analyzeTimingEvents([
+      ev(1, 'queue_added', 'queued', 0),
+      ev(1, 'queue_status', 'called', 1),
+      ev(1, 'queue_recalled', null, 40),
+    ]);
+
+    expect(analysis.lastActivityAt).toBe(T0 + 40 * MIN);
+    expect(analysis.intervals).toHaveLength(1);
+    expect(analysis.intervals[0]).toMatchObject({
+      start: T0 + 40 * MIN,
+      end: null,
+    });
+  });
+
+  it('clears the table when an assignment is removed', () => {
+    const analysis = analyzeTimingEvents([
+      ev(1, 'queue_added', 'queued', 0),
+      ev(1, 'queue_status', 'called', 1, { table_number: 2 }),
+      ev(1, 'queue_table', null, 2, { table_number: null }),
+      ev(1, 'queue_status', 'scored', 6),
+    ]);
+
+    expect(analysis.cycles).toHaveLength(1);
+    expect(analysis.cycles[0].table).toBeNull();
+  });
+
   it('ignores events that identify no match', () => {
     const { cycles } = analyzeTimingEvents([
       ev(1, 'queue_status', 'scored', 5, { seeding_team_id: null }),
@@ -386,6 +413,50 @@ describe('planEstimates', () => {
     expect(plan.estimates.map((e) => (e.estimatedAt - now) / MIN)).toEqual([
       0, 0, 6,
     ]);
+  });
+
+  it('does not call a team on two tables at once', () => {
+    const history = sorted(
+      [0, 1, 2, 3, 4, 5].flatMap((slot) =>
+        run(slot + 1, Math.floor(slot / 2) * 6 + (slot % 2), 6),
+      ),
+    );
+    const now = T0 + 30 * MIN;
+    const plan = planEstimates({
+      analysis: analyzeTimingEvents(history),
+      queued: [
+        { id: 1, queueType: 'bracket', teamIds: [10, 20] },
+        { id: 2, queueType: 'bracket', teamIds: [10, 30] },
+        { id: 3, queueType: 'bracket', teamIds: [40, 50] },
+      ],
+      active: [],
+      now,
+    });
+
+    // Both tables are free, but team 10 plays game 1 first: game 3 takes
+    // the second table meanwhile.
+    expect(plan.estimates.map((e) => (e.estimatedAt - now) / MIN)).toEqual([
+      0, 6, 0,
+    ]);
+  });
+
+  it('waits for a team that is still on a table', () => {
+    const history = sorted(
+      [0, 1, 2, 3, 4, 5].flatMap((slot) =>
+        run(slot + 1, Math.floor(slot / 2) * 6 + (slot % 2), 6),
+      ),
+    );
+    const now = T0 + 30 * MIN;
+    const plan = planEstimates({
+      analysis: analyzeTimingEvents(history),
+      queued: [{ id: 1, queueType: 'bracket', teamIds: [10, 20] }],
+      active: [
+        { queueType: 'bracket', startedAt: now - 2 * MIN, teamIds: [10, 30] },
+      ],
+      now,
+    });
+
+    expect((plan.estimates[0].estimatedAt - now) / MIN).toBe(4);
   });
 
   it('gives an overdue active match a little more time, not none', () => {

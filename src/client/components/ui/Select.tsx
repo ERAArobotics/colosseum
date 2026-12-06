@@ -1,4 +1,12 @@
-import { Children, Fragment, isValidElement, useState } from 'react';
+import {
+  Children,
+  Fragment,
+  isValidElement,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import {
   Button,
@@ -138,6 +146,26 @@ export default function Select({
 }: SelectProps) {
   // Popovers must render inside an open <dialog>, or its top layer hides them.
   const [portalContainer, setPortalContainer] = useState<Element | undefined>();
+  // React Aria names the trigger with aria-labelledby (the selected value),
+  // which overrides a plain <label htmlFor> or a wrapping <label>. Bind such
+  // a label explicitly so screen readers still announce the field name.
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const [labelId, setLabelId] = useState<string | undefined>();
+  const fallbackLabelId = useId();
+  const hasOwnName = Boolean(ariaLabel || ariaLabelledBy || title);
+  useEffect(() => {
+    const trigger = triggerRef.current;
+    if (hasOwnName || !trigger) return;
+    const label =
+      (id
+        ? trigger.ownerDocument.querySelector<HTMLLabelElement>(
+            `label[for="${CSS.escape(id)}"]`,
+          )
+        : null) ?? trigger.closest('label');
+    if (!label) return;
+    if (!label.id) label.id = fallbackLabelId;
+    setLabelId(label.id);
+  }, [hasOwnName, id, fallbackLabelId]);
   const groups = parseOptions(children);
   const items = groups.flatMap((group) => group.items);
   const current = value == null ? '' : String(value);
@@ -180,7 +208,7 @@ export default function Select({
       name={name}
       placeholder={emptyItem?.label || placeholder}
       aria-label={ariaLabel ?? title}
-      aria-labelledby={ariaLabelledBy}
+      aria-labelledby={ariaLabelledBy ?? (hasOwnName ? undefined : labelId)}
     >
       <Button
         id={id}
@@ -188,6 +216,7 @@ export default function Select({
         className={['ui-select-trigger', className].filter(Boolean).join(' ')}
         style={style}
         ref={(el: HTMLButtonElement | null) => {
+          triggerRef.current = el;
           const dialog = el?.closest('dialog') ?? undefined;
           setPortalContainer((prev) => (prev === dialog ? prev : dialog));
         }}
