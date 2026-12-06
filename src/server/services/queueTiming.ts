@@ -190,7 +190,6 @@ function queuePlanInput(
   return { queued, active };
 }
 
-/** The newest queue events the forecast model is fitted on. */
 function estimateWindow(
   events: readonly TimingEventRecord[],
 ): TimingEventRecord[] {
@@ -251,7 +250,6 @@ interface CachedEstimates {
 
 // Keyed by adapter so each database (and each test) has its own cache.
 const estimateCache = new WeakMap<Database, Map<number, CachedEstimates>>();
-// One computation per event and queue version, shared by concurrent polls.
 const estimateInflight = new WeakMap<
   Database,
   Map<string, Promise<QueueEstimatesResponse>>

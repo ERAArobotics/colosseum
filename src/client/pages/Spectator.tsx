@@ -368,7 +368,6 @@ export default function Spectator() {
     },
   );
 
-  // Live standings change as games finish: poll while they are on screen.
   const pollLiveStandings =
     activeTab === 'bracketRankings' &&
     !finalScoresAvailable &&

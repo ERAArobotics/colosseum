@@ -253,7 +253,6 @@ export interface AcceptEventScoreParams {
   /** null = auto-accept (system); number = admin user id */
   reviewedBy: number | null;
   ipAddress: string | null;
-  /** Attributes the timing log rows this accept writes. */
   timingActor?: TimingActor;
 }
 

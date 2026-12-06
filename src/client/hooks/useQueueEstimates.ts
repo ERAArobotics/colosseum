@@ -7,7 +7,6 @@ import type {
 import { ApiError, apiFetch } from '../utils/api';
 
 const DEFAULT_POLL_INTERVAL_MS = 30_000;
-/** Polls missed before the last estimates are no longer worth showing. */
 const MAX_MISSED_POLLS = 3;
 
 export interface QueueEstimates {
@@ -57,8 +56,6 @@ export function useQueueEstimates(
       signal: controller.signal,
     })
       .then((response) => setFetched({ response, receivedAt: Date.now() }))
-      // Estimates are a courtesy: a transient failure keeps the last ones
-      // until they expire, but a gone event has none.
       .catch((error: unknown) => {
         if (error instanceof ApiError && error.status === 404) {
           setFetched(null);

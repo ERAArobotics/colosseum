@@ -314,7 +314,6 @@ test.describe('Scoresheet Field Rendering', () => {
       { value: 'pro', label: 'Professional' },
     ]);
 
-    // The placeholder must not satisfy `required`: the form stays blocked.
     const valueMissing = () =>
       divisionField
         .locator('select')
