@@ -41,7 +41,7 @@ import {
   paramToBracketSide,
   bracketSideToParam,
 } from '../utils/routes';
-import { apiFetch } from '../utils/api';
+import { ApiError, apiFetch } from '../utils/api';
 import { useScopedLoad } from '../hooks/useScopedLoad';
 import '../components/bracket/BracketDisplay.css';
 import SpectatorAutomaticAwards, {
@@ -338,7 +338,7 @@ export default function Spectator() {
       : `${selectedBracketId}:${finalScoresAvailable}`,
     (scope, signal) => {
       const bracketId = scope.split(':')[0];
-      return finalScoresAvailable
+      const request = finalScoresAvailable
         ? apiFetch<BracketRankings>(`/brackets/${bracketId}/rankings/public`, {
             signal,
           })
@@ -352,6 +352,14 @@ export default function Spectator() {
               ...entry,
             })),
           }));
+      // A failed poll keeps the table on screen, but a 404 means the bracket
+      // or its event is gone (deleted, archived): its standings are too.
+      return request.catch((error: unknown) => {
+        if (error instanceof ApiError && error.status === 404) {
+          return { weight: 1, entries: [] };
+        }
+        throw error;
+      });
     },
     {
       initial: null,

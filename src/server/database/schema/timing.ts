@@ -140,6 +140,10 @@ export const timingSchema: SchemaModule = {
         v_ds_match_id INTEGER;
         v_team_id INTEGER;
         v_round INTEGER;
+        v_queue_id INTEGER;
+        v_seeding_score_id INTEGER;
+        queue_row game_queue%ROWTYPE;
+        seeding_row seeding_scores%ROWTYPE;
       BEGIN
         IF TG_OP = 'DELETE' THEN
           sub := OLD;
@@ -173,17 +177,32 @@ export const timingSchema: SchemaModule = {
         v_bracket_game_id := sub.bracket_game_id;
         v_ds_match_id := sub.double_seeding_match_id;
 
-        IF sub.game_queue_id IS NOT NULL THEN
-          SELECT COALESCE(v_queue_type, gq.queue_type),
-                 COALESCE(v_bracket_game_id, gq.bracket_game_id),
-                 COALESCE(v_ds_match_id, gq.double_seeding_match_id),
-                 gq.seeding_team_id, gq.seeding_round
-            INTO v_queue_type, v_bracket_game_id, v_ds_match_id, v_team_id, v_round
-            FROM game_queue gq WHERE gq.id = sub.game_queue_id;
+        -- A revert clears links the log still needs (seeding_score_id).
+        v_queue_id := sub.game_queue_id;
+        v_seeding_score_id := sub.seeding_score_id;
+        IF TG_OP = 'UPDATE' THEN
+          v_queue_id := COALESCE(NEW.game_queue_id, OLD.game_queue_id);
+          v_seeding_score_id := COALESCE(NEW.seeding_score_id, OLD.seeding_score_id);
         END IF;
-        IF v_team_id IS NULL AND sub.seeding_score_id IS NOT NULL THEN
-          SELECT ss.team_id, ss.round_number INTO v_team_id, v_round
-            FROM seeding_scores ss WHERE ss.id = sub.seeding_score_id;
+
+        -- Accepting a score deletes its queue row. SELECT INTO with no row
+        -- would null every target, so read into a row and copy on FOUND.
+        IF v_queue_id IS NOT NULL THEN
+          SELECT * INTO queue_row FROM game_queue WHERE id = v_queue_id;
+          IF FOUND THEN
+            v_queue_type := COALESCE(v_queue_type, queue_row.queue_type);
+            v_bracket_game_id := COALESCE(v_bracket_game_id, queue_row.bracket_game_id);
+            v_ds_match_id := COALESCE(v_ds_match_id, queue_row.double_seeding_match_id);
+            v_team_id := queue_row.seeding_team_id;
+            v_round := queue_row.seeding_round;
+          END IF;
+        END IF;
+        IF v_team_id IS NULL AND v_seeding_score_id IS NOT NULL THEN
+          SELECT * INTO seeding_row FROM seeding_scores WHERE id = v_seeding_score_id;
+          IF FOUND THEN
+            v_team_id := seeding_row.team_id;
+            v_round := seeding_row.round_number;
+          END IF;
         END IF;
 
         INSERT INTO timing_events (
@@ -191,7 +210,7 @@ export const timingSchema: SchemaModule = {
           seeding_team_id, seeding_round, double_seeding_match_id,
           score_submission_id, from_status, to_status, actor_user_id, source
         ) VALUES (
-          v_event_id, v_kind, sub.game_queue_id, v_queue_type, v_bracket_game_id,
+          v_event_id, v_kind, v_queue_id, v_queue_type, v_bracket_game_id,
           v_team_id, v_round, v_ds_match_id,
           sub.id, v_from, v_to, v_actor, ${SOURCE_SQL}
         );

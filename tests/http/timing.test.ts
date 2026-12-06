@@ -32,7 +32,10 @@ import timingRoutes from '../../src/server/routes/timing';
 import { JUDGE_SESSION_TTL_MS } from '../../src/server/middleware/auth';
 import { resetAllRateLimiters } from '../../src/server/middleware/rateLimit';
 import { withTimingActor } from '../../src/server/services/timingCapture';
-import { getQueueEstimates } from '../../src/server/services/queueTiming';
+import {
+  getCachedQueueEstimates,
+  getQueueEstimates,
+} from '../../src/server/services/queueTiming';
 import type {
   QueueEstimatesResponse,
   QueueTimingStatsResponse,
@@ -330,11 +333,13 @@ describe('Timing capture and estimates', () => {
         seeding_team_id: team.id,
         seeding_round: 1,
         to_status: 'pending',
+        source: 'judge',
       });
       expect(rows.find((row) => row.kind === 'score_accepted')).toMatchObject({
         from_status: 'pending',
         to_status: 'accepted',
         actor_user_id: adminId,
+        source: 'admin',
         seeding_team_id: team.id,
       });
       expect(
@@ -349,6 +354,8 @@ describe('Timing capture and estimates', () => {
         seeding_team_id: team.id,
         seeding_round: 1,
         score_submission_id: submit.json.id,
+        actor_user_id: adminId,
+        source: 'admin',
       });
     });
 
@@ -392,6 +399,41 @@ describe('Timing capture and estimates', () => {
         ['score_reverted', 'rejected', 'pending', null],
         ['score_deleted', 'pending', null, null],
       ]);
+    });
+
+    it('keeps the team of a seeding score whose link a revert clears', async () => {
+      const event = await seedEvent(db);
+      const team = await seedTeam(db, { event_id: event.id, team_number: 1 });
+      const seeding = await seedSeedingScore(db, {
+        team_id: team.id,
+        round_number: 2,
+      });
+      const template = await seedScoresheetTemplate(db);
+      const submission = await seedScoreSubmission(db, {
+        template_id: template.id,
+        score_data: '{}',
+        event_id: event.id,
+        score_type: 'seeding',
+        seeding_score_id: seeding.id,
+      });
+      await db.run(
+        `UPDATE score_submissions SET status = 'accepted', reviewed_by = ? WHERE id = ?`,
+        [adminId, submission.id],
+      );
+      await db.run(
+        `UPDATE score_submissions
+         SET status = 'pending', reviewed_by = NULL, seeding_score_id = NULL
+         WHERE id = ?`,
+        [submission.id],
+      );
+
+      const rows = await timingRows(db, 'score_');
+      expect(rows[rows.length - 1]).toMatchObject({
+        kind: 'score_reverted',
+        queue_type: 'seeding',
+        seeding_team_id: team.id,
+        seeding_round: 2,
+      });
     });
 
     it('attributes a revert to the admin who made it', async () => {
@@ -822,6 +864,17 @@ describe('Timing capture and estimates', () => {
       expect(before.json.items).toHaveLength(1);
       expect(after.json.items).toHaveLength(0);
       expect(after.json.model.active_count).toBe(1);
+    });
+
+    it('shares one computation between concurrent polls', async () => {
+      const event = await seedEvent(db);
+      await seedSeedingItem(event.id, 11, 1);
+
+      const [first, second] = await Promise.all([
+        getCachedQueueEstimates(db, event.id),
+        getCachedQueueEstimates(db, event.id),
+      ]);
+      expect(second).toBe(first);
     });
 
     it('hides archived and unknown events', async () => {

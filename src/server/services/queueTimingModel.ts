@@ -606,7 +606,9 @@ export function planEstimates({
     simulateCalls(
       queued,
       occupying,
-      liveActive,
+      // A match past the stale threshold stops holding a table in the model,
+      // but its teams are still out until it is scored.
+      active,
       parallelism,
       (type) => byType[type][bound] * 1000,
       now,
@@ -640,12 +642,17 @@ export function planEstimates({
       last_activity_at:
         lastActivityAt == null ? null : new Date(lastActivityAt).toISOString(),
     },
-    estimates: queued.map((item, index) => ({
-      id: item.id,
-      ahead: index,
-      estimatedAt: mid[index],
-      earliestAt: Math.min(low[index], mid[index]),
-      latestAt: Math.max(high[index], mid[index]),
-    })),
+    // In expected call order: a match whose teams are busy can be passed by
+    // the ones behind it, so queue order is not call order.
+    estimates: queued
+      .map((item, index) => ({ item, index }))
+      .sort((a, b) => mid[a.index] - mid[b.index] || a.index - b.index)
+      .map(({ item, index }, ahead) => ({
+        id: item.id,
+        ahead,
+        estimatedAt: mid[index],
+        earliestAt: Math.min(low[index], mid[index]),
+        latestAt: Math.max(high[index], mid[index]),
+      })),
   };
 }

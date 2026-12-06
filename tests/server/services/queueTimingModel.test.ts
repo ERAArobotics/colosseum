@@ -434,10 +434,30 @@ describe('planEstimates', () => {
     });
 
     // Both tables are free, but team 10 plays game 1 first: game 3 takes
-    // the second table meanwhile.
-    expect(plan.estimates.map((e) => (e.estimatedAt - now) / MIN)).toEqual([
-      0, 6, 0,
+    // the second table meanwhile and is called ahead of game 2.
+    expect(
+      plan.estimates.map((e) => [e.id, e.ahead, (e.estimatedAt - now) / MIN]),
+    ).toEqual([
+      [1, 0, 0],
+      [3, 1, 0],
+      [2, 2, 6],
     ]);
+  });
+
+  it('keeps the teams of an overdue match busy', () => {
+    const history = sorted([1, 2, 3].flatMap((n) => run(n, n * 10, 5)));
+    const now = T0 + 300 * MIN;
+    const plan = planEstimates({
+      analysis: analyzeTimingEvents(history),
+      queued: [{ id: 1, queueType: 'bracket', teamIds: [10, 20] }],
+      active: [
+        { queueType: 'bracket', startedAt: now - 120 * MIN, teamIds: [10, 30] },
+      ],
+      now,
+    });
+
+    // The stale match frees its table, not team 10.
+    expect(plan.estimates[0].estimatedAt).toBeGreaterThan(now);
   });
 
   it('waits for a team that is still on a table', () => {

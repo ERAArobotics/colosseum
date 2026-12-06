@@ -164,6 +164,10 @@ export default function ActionMenu({
                 disabled={item.disabled}
                 onClick={() => {
                   setOpen(false);
+                  // A dialog opened by the action restores focus to the
+                  // element focused before it: the row's trigger, not this
+                  // item, which is about to unmount.
+                  triggerRef.current?.focus();
                   item.onSelect();
                 }}
               >

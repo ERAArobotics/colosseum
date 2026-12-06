@@ -216,6 +216,7 @@ router.post(
         force: false,
         reviewedBy,
         ipAddress,
+        timingActor: timingActorFromRequest(req),
       });
       if (result.ok) {
         accepted.push({ id: score.id, scoreType: result.scoreType });
@@ -261,6 +262,7 @@ router.post(
       force: force ?? false,
       reviewedBy: req.user?.id ?? null,
       ipAddress: req.ip ?? null,
+      timingActor: timingActorFromRequest(req),
     });
 
     if (!result.ok) {

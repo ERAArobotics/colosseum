@@ -251,6 +251,11 @@ interface CachedEstimates {
 
 // Keyed by adapter so each database (and each test) has its own cache.
 const estimateCache = new WeakMap<Database, Map<number, CachedEstimates>>();
+// One computation per event and queue version, shared by concurrent polls.
+const estimateInflight = new WeakMap<
+  Database,
+  Map<string, Promise<QueueEstimatesResponse>>
+>();
 
 /**
  * `getQueueEstimates` behind a short cache for the polled public endpoint.
@@ -278,9 +283,26 @@ export async function getCachedQueueEstimates(
   ) {
     return hit.response;
   }
-  const response = await getQueueEstimates(db, eventId, new Date(nowMs));
-  cache.set(eventId, { version, cachedAt: nowMs, response });
-  return response;
+
+  let inflight = estimateInflight.get(db);
+  if (!inflight) {
+    inflight = new Map();
+    estimateInflight.set(db, inflight);
+  }
+  const key = `${eventId}:${version}`;
+  let pending = inflight.get(key);
+  if (!pending) {
+    const entries = cache;
+    const requests = inflight;
+    pending = getQueueEstimates(db, eventId, new Date(nowMs))
+      .then((response) => {
+        entries.set(eventId, { version, cachedAt: nowMs, response });
+        return response;
+      })
+      .finally(() => requests.delete(key));
+    inflight.set(key, pending);
+  }
+  return pending;
 }
 
 function scoreReviewStats(
